@@ -147,6 +147,32 @@ export const api = {
     return request<DocumentRecord>("/documents/from-file", { method: "POST", body: JSON.stringify({ file_id }) });
   },
 
+  /** Certificate (SHA-256 / PAdES) signature. The certificate and password go straight to the
+   *  API in this one request: never through Blob storage, never stored. */
+  signWithCertificate: (opts: {
+    fileId: string;
+    mode: "upload" | "create";
+    password: string;
+    certificate?: File;
+    name?: string;
+    email?: string;
+    reason?: string;
+    location?: string;
+    timestamp?: boolean;
+  }) => {
+    const form = new FormData();
+    form.append("file_id", opts.fileId);
+    form.append("mode", opts.mode);
+    form.append("password", opts.password);
+    if (opts.certificate) form.append("certificate", opts.certificate);
+    for (const key of ["name", "email", "reason", "location"] as const) if (opts[key]) form.append(key, opts[key]!);
+    form.append("timestamp", opts.timestamp ? "true" : "false");
+    return request<CertificateSignResult>("/sign/certificate", { method: "POST", body: form });
+  },
+
+  verifySignatures: (fileId: string) =>
+    request<VerifyReport>("/sign/verify", { method: "POST", body: JSON.stringify({ file_id: fileId }) }),
+
   createJob: (payload: { tool_id: string; input_files: string[]; configuration?: Record<string, any> }) =>
     request<any>("/jobs", {
       method: "POST",
@@ -182,6 +208,38 @@ async function saveFromPath(path: string, fallbackName: string) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export interface CertificateSignResult {
+  file_id: string;
+  filename: string;
+  signer: { name: string | null; email: string | null; issuer: string | null; self_signed: boolean; valid_until: string | null };
+  timestamped: boolean;
+  /** Base64 .p12, only when a new certificate was created. Never stored on the server. */
+  certificate_p12?: string;
+}
+
+export interface SignatureCheck {
+  field: string;
+  status: "valid" | "changed" | "broken" | "error";
+  summary: string;
+  signer?: { name: string | null; email: string | null; organization: string | null };
+  issuer?: string | null;
+  self_signed?: boolean;
+  trusted?: boolean;
+  identity?: string;
+  signed_at?: string | null;
+  timestamped?: boolean;
+  hash_algorithm?: string | null;
+  reason?: string | null;
+  location?: string | null;
+  certificate_valid_until?: string;
+}
+
+export interface VerifyReport {
+  signature_count: number;
+  signatures: SignatureCheck[];
+  summary: string;
 }
 
 type UploadConfig = { mode: "direct" | "blob"; max_upload_mb: number };

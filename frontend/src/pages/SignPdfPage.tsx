@@ -8,7 +8,9 @@ import { PdfPage } from "../components/sign/PdfPage";
 import { PlacedSignature, type Placement } from "../components/sign/PlacedSignature";
 import { SignatureMaker, type SignatureAsset } from "../components/sign/SignatureMaker";
 import { openPdf, type PDFDocumentProxy } from "../lib/pdf";
-import { api, ExpiredFileError } from "../services/api";
+import { api, ExpiredFileError, type CertificateSignResult, type VerifyReport } from "../services/api";
+import { CertificatePanel, EMPTY_CERTIFICATE, certificateProblem, type CertificateOptions } from "../components/sign/CertificatePanel";
+import { SignatureReport } from "../components/sign/SignatureReport";
 import { runJob } from "../services/jobs";
 import type { AppRoute } from "../types/navigation";
 
@@ -32,6 +34,9 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
   const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [output, setOutput] = useState<{ ref: string; name: string; meta: any } | null>(null);
+  const [cert, setCert] = useState<CertificateOptions>(EMPTY_CERTIFICATE);
+  const [report, setReport] = useState<VerifyReport | null>(null);
+  const [newCertificate, setNewCertificate] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const column = useRef<HTMLDivElement>(null);
@@ -127,22 +132,61 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
 
   // ─── Sign ─────────────────────────────────────────────────────────────────
   const sign = async () => {
-    if (placements.length === 0) { toast.error("Place at least one signature first"); return; }
-    setStep("signing"); setError(null);
+    if (placements.length === 0 && !cert.enabled) { toast.error("Place a signature, or sign with a certificate"); return; }
+    const problem = certificateProblem(cert);
+    if (problem) { toast.error(problem); return; }
+    setStep("signing"); setError(null); setReport(null); setNewCertificate(null);
     try {
-      const ref = await pdfRef.current!;
-      const items = placements.map(p => ({
-        signature: signatures.find(s => s.id === p.sigId)!.ref,
-        page: p.page, x: p.x, y: p.y, width: p.w, height: p.h, rotation: p.rotation,
-      }));
-      const job = await runJob("sign-pdf", [ref], { items });
+      let ref = await pdfRef.current!;
+      let meta: any = null;
+      // 1. Stamp the signature pictures.
+      if (placements.length > 0) {
+        const items = placements.map(p => ({
+          signature: signatures.find(s => s.id === p.sigId)!.ref,
+          page: p.page, x: p.x, y: p.y, width: p.w, height: p.h, rotation: p.rotation,
+        }));
+        const job = await runJob("sign-pdf", [ref], { items });
+        ref = job.output_files[0];
+        meta = job.result_metadata?.tool_specific;
+      }
+      // 2. Certificate signature over the stamped file, so the pictures are covered too.
+      let signer: CertificateSignResult["signer"] | null = null;
+      if (cert.enabled) {
+        const res = await api.signWithCertificate({
+          fileId: ref, mode: cert.mode, password: cert.password, certificate: cert.certificate ?? undefined,
+          name: cert.name, email: cert.email, reason: cert.reason, location: cert.location, timestamp: cert.timestamp,
+        });
+        ref = res.file_id;
+        signer = res.signer;
+        if (res.certificate_p12) setNewCertificate(res.certificate_p12);
+        // The password has done its job: don't keep it in memory.
+        setCert(c => ({ ...c, password: "" }));
+        api.verifySignatures(ref).then(setReport).catch(() => { /* report is optional */ });
+      }
       const name = `${(file?.name ?? "document.pdf").replace(/\.pdf$/i, "")}_signed.pdf`;
-      setOutput({ ref: job.output_files[0], name, meta: job.result_metadata?.tool_specific });
+      setOutput({ ref, name, meta: { ...meta, signer } });
       setStep("done");
     } catch (err: any) {
+      // Wrong passwords etc. are fixable without losing the placed signatures.
+      if (cert.enabled && /password|certificate|expired|valid yet/i.test(err?.message || "")) {
+        toast.error(err.message);
+        setStep("place");
+        return;
+      }
       setError(err?.message || "Signing failed");
       setStep("error");
     }
+  };
+
+  const saveCertificate = () => {
+    if (!newCertificate) return;
+    const bytes = Uint8Array.from(atob(newCertificate), c => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/x-pkcs12" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(cert.name || "my").trim().replace(/[^A-Za-z0-9]+/g, "-").toLowerCase()}-certificate.p12`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const download = async () => {
@@ -154,6 +198,7 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
   const startOver = () => {
     void doc?.loadingTask.destroy();
     setDoc(null); setFile(null); setPages([]); setPlacements([]); setSelectedId(null); setOutput(null); setError(null);
+    setReport(null); setNewCertificate(null); setCert(c => ({ ...c, password: "", certificate: null }));
     pdfRef.current = null;
     setStep("upload");
   };
@@ -258,12 +303,16 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
                   </div>
                 )}
 
+                <CertificatePanel value={cert} onChange={setCert} disabled={step !== "place"} />
+
                 <div className="rounded-xl border border-border bg-card p-3 space-y-3">
-                  <div className="flex items-start gap-2 text-[11px] text-muted-foreground leading-relaxed">
-                    <Info size={12} className="flex-shrink-0 mt-0.5" />
-                    <span>This adds a picture of your signature. It doesn't prove who signed — certificate signing is coming next.</span>
-                  </div>
-                  <Btn v="primary" className="w-full justify-center" onClick={sign} disabled={step !== "place" || placements.length === 0}>
+                  {!cert.enabled && (
+                    <div className="flex items-start gap-2 text-[11px] text-muted-foreground leading-relaxed">
+                      <Info size={12} className="flex-shrink-0 mt-0.5" />
+                      <span>A signature picture alone doesn't prove who signed. Add a certificate above for that.</span>
+                    </div>
+                  )}
+                  <Btn v="primary" className="w-full justify-center" onClick={sign} disabled={step !== "place" || (placements.length === 0 && !cert.enabled)}>
                     {step === "signing" ? <><Loader2 size={14} className="animate-spin" /> Signing…</> : <>Sign {placements.length > 0 ? `(${placements.length})` : ""} &amp; download</>}
                   </Btn>
                   <button type="button" onClick={startOver} disabled={step !== "place"} className="w-full text-xs text-muted-foreground hover:text-foreground">Use a different PDF</button>
@@ -278,11 +327,21 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-5 rounded-2xl bg-teal-500/[0.07] border border-teal-500/20">
                 <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center flex-shrink-0"><CheckCircle2 size={18} className="text-teal-600 dark:text-teal-400" /></div>
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-foreground">Signed — {placements.length} signature{placements.length !== 1 ? "s" : ""} added</p>
+                  <p className="text-sm font-semibold text-foreground">
+                    Signed{placements.length > 0 ? ` — ${placements.length} signature${placements.length !== 1 ? "s" : ""} added` : ""}{output.meta?.signer ? `${placements.length > 0 ? " and" : " —"} certificate signature by ${output.meta.signer.name}` : ""}
+                  </p>
                   <p className="text-xs text-muted-foreground mt-0.5">{output.name} · deleted in 60 min</p>
                 </div>
                 <Btn v="primary" sz="sm" onClick={download}><Download size={14} /> Download</Btn>
               </div>
+              {newCertificate && (
+                <div className="p-4 rounded-xl border border-primary/25 bg-primary/[0.05] space-y-3">
+                  <p className="text-sm font-semibold text-foreground">Save your new certificate</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">Keep this file and its password to sign future documents as the same person (choose "I have one"). We don't keep a copy — if you lose it, you'll need a new certificate.</p>
+                  <Btn v="secondary" sz="sm" onClick={saveCertificate}><Download size={13} /> Download certificate (.p12)</Btn>
+                </div>
+              )}
+              {report && <SignatureReport report={report} />}
               {output.meta?.had_certificate_signatures && (
                 <div className="flex items-start gap-3 p-4 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] text-sm">
                   <AlertCircle size={16} className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />

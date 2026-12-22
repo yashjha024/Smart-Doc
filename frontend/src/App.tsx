@@ -6,6 +6,7 @@ import { HomePage } from "./pages/HomePage";
 import { ToolWorkspacePage } from "./pages/ToolWorkspacePage";
 import { BulkRenamerPage } from "./pages/BulkRenamerPage";
 import { SignPdfPage } from "./pages/SignPdfPage";
+import { VerifyPdfPage } from "./pages/VerifyPdfPage";
 import { FeaturesPage } from "./pages/FeaturesPage";
 import { PricingPage } from "./pages/PricingPage";
 import { BlogPage, BlogPostPage } from "./pages/BlogPage";
@@ -42,6 +43,7 @@ export function App() {
       if (!tool) return <div className="min-h-screen flex items-center justify-center pt-16 text-foreground">Tool not found</div>;
       if (tool.id === "bulk-rename") return <BulkRenamerPage tool={tool} onNav={navigate} />;
       if (tool.id === "sign-pdf") return <SignPdfPage tool={tool} onNav={navigate} />;
+      if (tool.id === "verify-pdf") return <VerifyPdfPage tool={tool} onNav={navigate} />;
       return <ToolWorkspacePage tool={tool} onNav={navigate} />;
     }
     return <HomePage onSelect={(t) => navigate(`workspace/${t.id}`)} onNav={navigate} />;
