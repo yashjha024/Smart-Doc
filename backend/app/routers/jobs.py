@@ -16,6 +16,8 @@ from app.services.handlers.image_crop import ImageCropHandler
 from app.services.handlers.image_to_pdf import ImageToPdfHandler
 from app.services.handlers.archive import ZipHandler, UnzipHandler
 from app.services.handlers.pdf_to_word import PdfToWordHandler
+from app.services.handlers.signature_clean import SignatureCleanHandler
+from app.services.handlers.pdf_sign import PdfSignHandler
 
 router = APIRouter()
 
@@ -33,6 +35,8 @@ HANDLERS = {
     "zip-files": ZipHandler.execute,
     "unzip-files": UnzipHandler.execute,
     "pdf-to-word": PdfToWordHandler.execute,
+    "clean-signature": SignatureCleanHandler.execute,
+    "sign-pdf": PdfSignHandler.execute,
 }
 
 # Older ids, kept so existing scripts and stored jobs still resolve.
