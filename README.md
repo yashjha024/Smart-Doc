@@ -86,14 +86,14 @@ Run the backend tests with `venv\Scripts\python -m pytest tests` (install `requi
 
 ## Deployment (Vercel, free Hobby plan)
 
-Live: website **https://filecraft-theta.vercel.app**, API **https://filecraft-api.vercel.app**.
+Live: website **https://filecrafts.vercel.app** (the old https://filecraft-theta.vercel.app still works), API **https://filecraft-api.vercel.app**.
 
 Two Vercel projects deployed with the Vercel CLI:
 
 | Project | Folder | Notes |
 |---|---|---|
 | `filecraft` | `frontend/` | Vite build. `VITE_API_BASE_URL=https://filecraft-api.vercel.app/api` |
-| `filecraft-api` | `backend/` | FastAPI preset. Neon Postgres (`DATABASE_URL`), Vercel Blob (`BLOB_READ_WRITE_TOKEN`), `ENVIRONMENT=production`, `CRON_SECRET`, `CORS_ORIGINS=https://filecraft-theta.vercel.app` |
+| `filecraft-api` | `backend/` | FastAPI preset. Neon Postgres (`DATABASE_URL`), Vercel Blob (`BLOB_READ_WRITE_TOKEN`), `ENVIRONMENT=production`, `CRON_SECRET`, `CORS_ORIGINS=https://filecrafts.vercel.app,https://filecraft-theta.vercel.app` |
 
 How the backend behaves on Vercel (switched automatically by `VERCEL=1`):
 - **Uploads** go from the browser straight to Vercel Blob (functions only accept 4.5 MB), then `POST /api/files/register`. The API mints the Blob client token itself (`app/services/blob_tokens.py`).
