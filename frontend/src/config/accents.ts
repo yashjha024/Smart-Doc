@@ -1,14 +1,12 @@
-import type { CSSProperties } from "react";
+import type { ToolDef } from "./tools";
 
-/** Category accent classes (PDF = amber, Image = blue, File = teal), shared by tool UIs. */
-export const ACCENTS: Record<string, { icon: string; bg: string; border: string; dot: string }> = {
-  amber: { icon: "text-amber-600 dark:text-amber-400", bg: "bg-amber-500/10", border: "border-amber-500/25 dark:border-amber-400/20", dot: "bg-amber-500 dark:bg-amber-400" },
-  blue:  { icon: "text-blue-600 dark:text-blue-400",   bg: "bg-blue-500/10",  border: "border-blue-500/25 dark:border-blue-400/20",  dot: "bg-blue-500 dark:bg-blue-400" },
-  teal:  { icon: "text-teal-600 dark:text-teal-400",   bg: "bg-teal-500/10",  border: "border-teal-500/25 dark:border-teal-400/20",  dot: "bg-teal-500 dark:bg-teal-400" },
-};
+type Category = ToolDef["category"];
 
-/** The 48px background grid used behind pages in the Figma design. */
-export const GRID_BG: CSSProperties = {
-  backgroundImage: "linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px)",
-  backgroundSize: "48px 48px",
-};
+/** Each kind of tool has a color, used on its folder tab and icons. */
+export const CATEGORIES: { id: Category; label: string; tab: string; icon: string; text: string }[] = [
+  { id: "pdf", label: "PDF", tab: "bg-[#F5CF8B] text-amber-950 dark:bg-amber-900 dark:text-amber-50", icon: "text-amber-700 dark:text-amber-400", text: "text-amber-800 dark:text-amber-300" },
+  { id: "image", label: "Images", tab: "bg-[#B7D0F0] text-blue-950 dark:bg-blue-900 dark:text-blue-50", icon: "text-blue-700 dark:text-blue-400", text: "text-blue-800 dark:text-blue-300" },
+  { id: "file", label: "Any file", tab: "bg-[#A8D5C9] text-teal-950 dark:bg-teal-900 dark:text-teal-50", icon: "text-teal-700 dark:text-teal-400", text: "text-teal-800 dark:text-teal-300" },
+];
+
+export const categoryOf = (id: Category) => CATEGORIES.find(c => c.id === id)!;

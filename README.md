@@ -35,7 +35,7 @@ To support scaling from 1 to 20+ tools, we decoupled the backend from single-pur
 - **Result Metadata**: Handlers inject dynamic metadata (e.g., `metrics` for compression savings, `output_format` for ZIP vs PDF), allowing the frontend to intelligently render "Download ZIP" or display metric badges without hardcoding logic per tool.
 
 **Frontend Constraints & Source of Truth:**
-The visual layer is strictly governed by the `figma-reference/` directory. The application's `frontend/` directory faithfully reproduces this exact design (layout, typography, accents, shadows, components) using Tailwind CSS. 
+The visual layer started from `figma-reference/` and has since moved on. The current look (a green cutting mat with files on it as paper, set in Archivo) is defined by the tokens in `frontend/src/styles/theme.css`; put file previews on `.mat` and drop targets on `.sheet`. 
 - The `ToolWorkspacePage` dynamically parses configurations (`radio`, `slider`, `text`) mapped from `tools.ts` to build settings panels automatically for any registered tool.
 
 **Production Deployment Architecture:**

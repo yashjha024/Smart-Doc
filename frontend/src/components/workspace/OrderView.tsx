@@ -34,8 +34,8 @@ export function OrderView({ tool, job }: { tool: ToolDef; job: ToolJob }) {
             onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", f.name); setDragId(f.id); }}
             onDragOver={e => { if (dragId) { e.preventDefault(); if (dragId !== f.id) job.move(dragId, i); } }}
             onDrop={e => { if (dragId) { e.preventDefault(); setDragId(null); } }} onDragEnd={() => setDragId(null)}
-            className={`group relative rounded-xl bg-background border p-3 ${dragId === f.id ? "opacity-40 border-primary" : "border-border"} ${editing && job.files.length > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}>
-            <span className="absolute left-3 top-3 z-10 min-w-6 h-6 px-1.5 rounded-md bg-foreground text-background text-xs flex items-center justify-center" style={{ fontFamily: "var(--font-mono)" }}>{i + 1}</span>
+            className={`group relative rounded-lg bg-background/80 border p-3 ${dragId === f.id ? "opacity-40 border-primary" : "border-border"} ${editing && job.files.length > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}>
+            <span className="font-data absolute left-3 top-3 z-10 min-w-6 h-6 px-1.5 rounded-md bg-foreground text-background text-xs flex items-center justify-center">{i + 1}</span>
             <Cover file={f.file} className="w-full h-40"
               onPages={c => { setPages(p => ({ ...p, [f.id]: c })); setFacts(p => ({ ...p, [f.id]: plural(c, "page") })); }}
               onSize={s => setFacts(p => ({ ...p, [f.id]: `${s.w} × ${s.h}` }))} />
@@ -43,7 +43,7 @@ export function OrderView({ tool, job }: { tool: ToolDef; job: ToolJob }) {
             <p className={`text-xs ${f.status === "failed" ? "text-destructive" : "text-foreground/70"}`}>
               {f.status === "failed" ? f.error : <>{facts[f.id] ? `${facts[f.id]} · ` : ""}{formatBytes(f.size)}</>}
             </p>
-            {(f.status === "uploading" || f.status === "working") && <Loader2 size={14} className="absolute right-3 bottom-3 animate-spin text-primary" aria-label="Working" />}
+            {(f.status === "uploading" || f.status === "working") && <Loader2 size={14} className="absolute right-3 bottom-3 animate-spin text-link" aria-label="Working" />}
             {editing && (
               <div className="flex items-center justify-between mt-2 -mx-1 -mb-1">
                 <div>

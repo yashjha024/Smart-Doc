@@ -8,6 +8,7 @@ import { DropArea } from "../components/workspace/DropArea";
 import { PdfPage } from "../components/sign/PdfPage";
 import { PlacedSignature, type Placement } from "../components/sign/PlacedSignature";
 import { SignatureMaker, type SignatureAsset } from "../components/sign/SignatureMaker";
+import { useHandedOff } from "../lib/handoff";
 import { openPdf, type PDFDocumentProxy } from "../lib/pdf";
 import { api, ExpiredFileError, type CertificateSignResult, type VerifyReport } from "../services/api";
 import { CertificatePanel, EMPTY_CERTIFICATE, certificateProblem, type CertificateOptions } from "../components/sign/CertificatePanel";
@@ -76,6 +77,8 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
       toast.error("This PDF couldn't be opened. It may be damaged or password-protected.");
     }
   };
+
+  useHandedOff(files => void choosePdf(files[0]));
 
   // ─── Placing ──────────────────────────────────────────────────────────────
   const pageScale = (page: number) => {
@@ -217,7 +220,7 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
           {/* ─── Place ─── */}
           {(step === "place" || step === "signing") && doc && (
             <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-6 items-start">
-              <div ref={column} className="min-w-0 space-y-6 order-2 lg:order-1 sm:pl-6">
+              <div className="mat rounded-xl min-w-0 p-4 sm:py-8 sm:px-12 order-2 lg:order-1"><div ref={column} className="space-y-8">
                 {pages.map((size, i) => {
                   const n = i + 1;
                   const scale = pageScale(n);
@@ -234,12 +237,12 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
                     </div>
                   );
                 })}
-              </div>
+              </div></div>
 
               <aside className="order-1 lg:order-2 lg:sticky lg:top-24 space-y-4">
                 <div className="rounded-xl border border-border bg-card overflow-hidden">
                   <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
-                    <span className="text-xs font-medium text-muted-foreground" style={{ fontFamily: "var(--font-mono)" }}>Your signatures</span>
+                    <span className="text-sm font-semibold text-foreground">Your signatures</span>
                     <span className="text-xs text-muted-foreground">page {currentPage} of {pages.length}</span>
                   </div>
                   <div className="p-3 space-y-2">
@@ -289,12 +292,12 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
 
           {/* ─── Done ─── */}
           {step === "done" && output && (
-            <div className="max-w-2xl mx-auto space-y-5">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-5 rounded-2xl bg-teal-500/[0.07] border border-teal-500/20">
+            <div className="max-w-2xl space-y-5">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-5 rounded-xl bg-teal-500/[0.07] border border-teal-500/20">
                 <div className="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center flex-shrink-0"><CheckCircle2 size={18} className="text-teal-600 dark:text-teal-400" /></div>
                 <div className="flex-1">
                   <p className="text-sm font-semibold text-foreground">
-                    Signed{placements.length > 0 ? ` — ${placements.length} signature${placements.length !== 1 ? "s" : ""} added` : ""}{output.meta?.signer ? `${placements.length > 0 ? " and" : " —"} certificate signature by ${output.meta.signer.name}` : ""}
+                    Signed{placements.length > 0 ? `, ${placements.length} signature${placements.length !== 1 ? "s" : ""} added` : ""}{output.meta?.signer ? `${placements.length > 0 ? " and a" : ", with a"} certificate signature by ${output.meta.signer.name}` : ""}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">{output.name} · deleted in 60 min</p>
                 </div>
@@ -325,7 +328,7 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
           {/* ─── Error ─── */}
           {step === "error" && (
             <div className="flex flex-col items-center py-16 gap-6 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-destructive/8 border border-destructive/20 flex items-center justify-center"><AlertCircle size={26} className="text-destructive" /></div>
+              <div className="w-16 h-16 rounded-xl bg-destructive/8 border border-destructive/20 flex items-center justify-center"><AlertCircle size={26} className="text-destructive" /></div>
               <div className="max-w-sm"><h2 className="text-lg font-semibold text-foreground mb-2">Something went wrong</h2><p className="text-sm text-muted-foreground leading-relaxed">{error}</p></div>
               <div className="flex gap-3">
                 <Btn v="primary" onClick={() => setStep("place")}><RotateCcw size={13} /> Back to the document</Btn>

@@ -1,94 +1,41 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Menu, X, Sun, Moon, Layers } from "lucide-react";
-import { Btn } from "./Btn";
+import { Menu, X, Sun, Moon } from "lucide-react";
+import { Logo } from "./Logo";
 import type { AppRoute } from "../../types/navigation";
 
+const LINKS: [AppRoute, string][] = [["home", "Tools"], ["features", "Features"], ["pricing", "Pricing"], ["blog", "Guides"]];
+
 export function Navbar({ route, onNavigate, isDark, toggleTheme }: { route: AppRoute; onNavigate: (p: AppRoute) => void; isDark: boolean; toggleTheme: () => void }) {
-  const [mob, setMob] = useState(false);
+  const [open, setOpen] = useState(false);
   const isActive = (p: AppRoute) => route === p || route.startsWith(`${p}/`) || (p === "home" && route.startsWith("workspace/"));
-  
-  // Mapping the old legacy routes (if any) or new routes
-  // The new routes expected by the Figma design are home, features, pricing, blog
-  const navLinks: [AppRoute, string][] = [
-    ["home", "Tools"], 
-    ["features", "Features"], 
-    ["pricing", "Pricing"], 
-    ["blog", "Blog"]
-  ];
+  const links = (className: string) => LINKS.map(([p, label]) => (
+    <button key={p} onClick={() => { onNavigate(p); setOpen(false); }} aria-current={isActive(p) ? "page" : undefined}
+      className={`${className} text-sm rounded-md transition-colors ${isActive(p) ? "font-semibold text-foreground bg-foreground/[0.08]" : "font-medium text-foreground/75 hover:text-foreground"}`}>
+      {label}
+    </button>
+  ));
+  const iconButton = "w-10 h-10 rounded-md flex items-center justify-center text-foreground/75 hover:text-foreground hover:bg-foreground/[0.06] transition-colors";
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 border-b border-border" style={{ background: "var(--nav-bg)", backdropFilter: "blur(16px)" }}>
-      <div className="max-w-7xl mx-auto px-5 lg:px-8 h-[64px] flex items-center gap-5">
-        {/* Logo */}
-        <button onClick={() => onNavigate("home")} aria-label="FileCraft home" className="flex items-center gap-2.5 select-none shrink-0 group">
-          <div className="w-[30px] h-[30px] rounded-[9px] bg-primary flex items-center justify-center shadow-sm shadow-primary/35 group-hover:shadow-primary/50 transition-shadow">
-            <Layers size={15} className="text-white" />
-          </div>
-          <span className="text-[15px] font-bold text-foreground tracking-tight" style={{ fontFamily: "var(--font-sans)" }}>FileCraft</span>
-        </button>
-
-        {/* Logo / nav divider */}
-        <div className="hidden md:block w-px h-5 bg-border shrink-0" />
-
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-0.5 flex-1">
-          {navLinks.map(([p, label]) => {
-            const active = isActive(p);
-            return (
-              <button key={p} onClick={() => onNavigate(p)}
-                className={`relative px-3.5 py-1.5 text-sm rounded-lg transition-all duration-150 ${active ? "text-foreground font-semibold bg-primary/[0.07] dark:bg-primary/[0.13]" : "text-muted-foreground font-normal hover:text-foreground hover:bg-foreground/[0.05]"}`}
-                style={{ fontFamily: "var(--font-sans)" }}>
-                {label}
-                {active && <span className="absolute -bottom-[1px] left-1/2 -translate-x-1/2 w-4 h-[2px] rounded-full bg-primary opacity-70" />}
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-1">
-          {/* Theme toggle */}
-          <button onClick={toggleTheme}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05] transition-colors"
-            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}>
-            {isDark ? <Sun size={15} /> : <Moon size={15} />}
+    <header className="fixed top-0 inset-x-0 z-50 bg-background">
+      <div className="max-w-7xl mx-auto px-5 lg:px-8 h-[64px] flex items-center justify-between gap-6">
+        <button onClick={() => { onNavigate("home"); setOpen(false); }} aria-label="FileCraft home" className="rounded-md"><Logo /></button>
+        <div className="flex items-center gap-1">
+          <nav aria-label="Main" className="hidden md:flex items-center gap-1 mr-2">{links("px-3.5 py-2")}</nav>
+          <button onClick={toggleTheme} className={iconButton} aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}>
+            {isDark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-
-          {/* Divider before auth actions */}
-          <div className="hidden sm:block w-px h-5 bg-border mx-1.5 shrink-0" />
-
-          <button disabled title="Accounts are coming soon" aria-label="Sign in (coming soon)" className="hidden sm:block text-sm font-medium text-muted-foreground/50 cursor-not-allowed px-3 py-1.5 rounded-lg" style={{ fontFamily: "var(--font-sans)" }}>
-            Sign in
-          </button>
-          <Btn v="primary" sz="sm" onClick={() => onNavigate("pricing")}>Get started</Btn>
-          <button onClick={() => setMob(o => !o)} aria-label={mob ? "Close menu" : "Open menu"} aria-expanded={mob} className="md:hidden ml-1 p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05] transition-colors">
-            {mob ? <X size={18} /> : <Menu size={18} />}
+          <button onClick={() => setOpen(o => !o)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} className={`md:hidden ${iconButton}`}>
+            {open ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </div>
-
-      {/* Mobile nav */}
       <AnimatePresence>
-        {mob && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.16 }} className="md:hidden overflow-hidden border-t border-border" style={{ background: "var(--nav-bg)" }}>
-            <div className="px-4 py-3 space-y-0.5">
-              {navLinks.map(([p, label]) => {
-                const active = isActive(p);
-                return (
-                  <button key={p} onClick={() => { onNavigate(p); setMob(false); }}
-                    className={`w-full text-left px-3.5 py-2.5 text-sm rounded-lg transition-colors flex items-center gap-2 ${active ? "text-foreground font-semibold bg-primary/[0.07] dark:bg-primary/[0.12]" : "text-muted-foreground font-normal hover:text-foreground hover:bg-foreground/[0.05]"}`}
-                    style={{ fontFamily: "var(--font-sans)" }}>
-                    {active && <span className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}
-                    {label}
-                  </button>
-                );
-              })}
-              <div className="pt-2 mt-2 border-t border-border flex items-center gap-2 px-1">
-                <button disabled title="Accounts are coming soon" aria-label="Sign in (coming soon)" className="flex-1 text-sm font-medium text-muted-foreground/50 cursor-not-allowed px-3 py-2 rounded-lg text-center" style={{ fontFamily: "var(--font-sans)" }}>Sign in</button>
-                <Btn v="primary" sz="sm" onClick={() => { onNavigate("pricing"); setMob(false); }} className="flex-1">Get started</Btn>
-              </div>
-            </div>
-          </motion.div>
+        {open && (
+          <motion.nav aria-label="Main" initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} transition={{ duration: 0.16 }} className="md:hidden overflow-hidden border-b border-border">
+            <div className="px-3 pb-4 grid gap-1">{links("text-left px-3 py-3")}</div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </header>

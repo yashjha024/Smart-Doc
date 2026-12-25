@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
-import { GRID_BG } from "../../config/accents";
 import { getUploadConfig } from "../../services/api";
 import { describeAccepts } from "../../utils/fileTypes";
 import { Btn } from "../ui/Btn";
@@ -40,11 +39,12 @@ export function DropArea({ accepts, title, multiple = true, onFiles }: { accepts
   return (
     <FileDrop accepts={accepts} multiple={multiple} onFiles={onFiles}>
       {(open, dragging) => (
-        <div onClick={open} style={GRID_BG}
-          className={`min-h-[56vh] rounded-2xl border-2 border-dashed flex flex-col items-center justify-center text-center gap-5 px-6 py-12 cursor-pointer transition-colors ${dragging ? "border-primary bg-primary/[0.06]" : "border-foreground/15 hover:border-foreground/30"}`}>
-          <p className="text-2xl sm:text-3xl font-medium text-foreground tracking-tight" style={{ fontFamily: "var(--font-display)" }}>{dragging ? "Let go to add" : title}</p>
-          <Btn v="primary" sz="lg" onClick={() => { /* the click bubbles to the area, which opens the picker */ }}><Plus size={16} /> Choose {multiple ? "files" : "a file"}</Btn>
-          <p className="text-sm text-foreground/70">{describeAccepts(accepts).replace(/^any/, "Any")}, up to {max} MB each. Deleted after an hour.</p>
+        <div onClick={open} className="mat min-h-[60vh] rounded-xl flex items-center justify-center p-5 sm:p-10 cursor-pointer">
+          <div className={`sheet w-full max-w-xl min-h-[320px] flex flex-col items-center justify-center text-center gap-5 px-6 py-12 transition-transform duration-200 motion-reduce:transition-none ${dragging ? "-translate-y-2" : ""}`}>
+            <p className="font-display text-2xl sm:text-3xl">{dragging ? "Let go to add" : title}</p>
+            <Btn v="primary" sz="lg" onClick={() => { /* the click bubbles to the mat, which opens the picker */ }}><Plus size={18} /> Choose {multiple ? "files" : "a file"}</Btn>
+            <p className="text-sm text-muted-foreground max-w-[44ch]">{describeAccepts(accepts).replace(/^any/, "Any")}, up to {max} MB each. Deleted after an hour.</p>
+          </div>
         </div>
       )}
     </FileDrop>

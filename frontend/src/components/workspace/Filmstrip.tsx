@@ -17,8 +17,8 @@ export function Filmstrip({ job, activeId, onSelect, onSize, badge }: {
           </button>
           <p className={`text-xs truncate mt-1 ${f.status === "failed" ? "text-destructive" : "text-foreground/70"}`} title={f.error ?? f.name}>{badge?.(f.id) ?? f.name}</p>
           <span className="absolute left-1 top-1 rounded-full bg-card empty:hidden">
-            {(f.status === "uploading" || f.status === "working") && <Loader2 size={14} className="animate-spin text-primary" aria-label="Working" />}
-            {f.status === "done" && <Check size={16} className="text-teal-600 dark:text-teal-400" aria-label="Done" />}
+            {(f.status === "uploading" || f.status === "working") && <Loader2 size={14} className="animate-spin text-link" aria-label="Working" />}
+            {f.status === "done" && <Check size={16} className="text-foreground" aria-label="Done" />}
             {f.status === "failed" && <AlertCircle size={16} className="text-destructive" aria-label="Failed" />}
           </span>
           {job.phase === "edit" && (

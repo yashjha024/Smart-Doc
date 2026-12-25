@@ -196,7 +196,7 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
     <div className="flex gap-2" role="radiogroup" aria-label="Ink colour">
       {options.map(o => (
         <button key={o} type="button" role="radio" aria-checked={value === o} onClick={() => set(o)} disabled={busy}
-          className={`px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors ${value === o ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground hover:text-foreground"}`}>
+          className={`px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors ${value === o ? "border-primary bg-primary/10 text-link" : "border-border text-muted-foreground hover:text-foreground"}`}>
           {o !== "original" && <span className="w-2.5 h-2.5 rounded-full" style={{ background: INK[o] }} />}
           {o === "original" ? "Original" : o === "black" ? "Black" : "Blue"}
         </button>
@@ -207,9 +207,9 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/40" onClick={() => !busy && onClose()}>
       <div role="dialog" aria-modal="true" aria-label="Create your signature" onClick={e => e.stopPropagation()}
-        className="w-full max-w-lg rounded-2xl border border-border bg-card shadow-2xl">
+        className="w-full max-w-lg rounded-xl border border-border bg-card shadow-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <h2 className="text-base font-semibold text-foreground" style={{ fontFamily: "var(--font-display)" }}>Create your signature</h2>
+          <h2 className="font-display text-base text-foreground">Create your signature</h2>
           <button onClick={onClose} disabled={busy} aria-label="Close" className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05]"><X size={16} /></button>
         </div>
 
@@ -236,7 +236,7 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
               </button>
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 {inkButtons(uploadInk, (v: Ink) => { setUploadInk(v); if (photoRef) void clean(photoRef, v); }, ["original", "black", "blue"])}
-                {cleaned && <button type="button" onClick={() => fileInput.current?.click()} disabled={busy} className="text-xs text-primary hover:underline">Choose another</button>}
+                {cleaned && <button type="button" onClick={() => fileInput.current?.click()} disabled={busy} className="text-xs text-link hover:underline">Choose another</button>}
               </div>
               <p className="text-xs text-muted-foreground">We remove the paper background automatically. The photo is deleted after an hour.</p>
             </>
@@ -246,7 +246,7 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
             <>
               <div className="relative">
                 <canvas ref={drawCanvas} aria-label="Signature drawing area" onPointerDown={startStroke} onPointerMove={moveStroke} onPointerUp={endStroke} onPointerCancel={endStroke}
-                  className="w-full h-44 rounded-xl border border-border bg-background touch-none cursor-crosshair" />
+                  className="w-full h-44 rounded-xl border border-border bg-white touch-none cursor-crosshair" />
                 <div className="absolute left-6 right-6 bottom-10 border-b border-dashed border-muted-foreground/30 pointer-events-none" />
               </div>
               <div className="flex items-center justify-between">
@@ -264,9 +264,9 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
               <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Signature style">
                 {FONTS.map(f => (
                   <button key={f.family} type="button" role="radio" aria-checked={font === f.family} onClick={() => setFont(f.family)}
-                    className={`flex items-center justify-between px-4 py-2 rounded-xl border transition-colors ${font === f.family ? "border-primary bg-primary/5" : "border-border hover:border-foreground/20"}`}>
+                    className={`flex items-center justify-between px-4 py-2 rounded-lg border bg-white transition-colors ${font === f.family ? "border-primary ring-2 ring-primary" : "border-border hover:border-foreground/40"}`}>
                     <span className="text-2xl truncate" style={{ fontFamily: `"${f.family}", cursive`, color: INK[typeInk] }}>{name.trim() || "Your Name"}</span>
-                    <span className="text-xs text-muted-foreground ml-3 shrink-0">{f.label}</span>
+                    <span className="text-xs text-neutral-600 ml-3 shrink-0">{f.label}</span>
                   </button>
                 ))}
               </div>

@@ -11,9 +11,9 @@ export function ToolHeader({ tool, onNav, children }: { tool: ToolDef; onNav: (p
         <ArrowLeft size={14} /> All tools
       </button>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <h1 className="text-3xl font-semibold text-foreground tracking-tight leading-tight" style={{ fontFamily: "var(--font-display)" }}>{tool.name}</h1>
+        <h1 className="font-display text-3xl sm:text-4xl text-foreground">{tool.name}</h1>
         {tool.status === "beta" && <Badge variant="beta">Beta</Badge>}
-        <p className="text-sm text-foreground/70 max-w-2xl">{children ?? tool.longDescription}</p>
+        <p className="text-foreground/80 max-w-2xl">{children ?? tool.longDescription}</p>
       </div>
     </header>
   );

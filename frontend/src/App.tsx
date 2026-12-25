@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { MotionConfig } from "motion/react";
 import { Toaster } from "sonner";
 import { Navbar } from "./components/ui/Navbar";
+import { Btn } from "./components/ui/Btn";
 import { Footer } from "./components/ui/Footer";
 import { HomePage } from "./pages/HomePage";
 import { ToolWorkspacePage } from "./pages/ToolWorkspacePage";
@@ -41,13 +42,13 @@ export function App() {
     if (route.startsWith("blog/")) return <BlogPostPage postId={route.slice("blog/".length)} onNav={navigate} />;
     if (isWorkspace) {
       const tool = TOOLS.find(t => t.id === route.slice("workspace/".length));
-      if (!tool) return <div className="min-h-screen flex items-center justify-center pt-16 text-foreground">Tool not found</div>;
+      if (!tool) return <div className="flex-1 max-w-6xl w-full mx-auto px-5 lg:px-8 pt-32"><h1 className="font-display text-3xl mb-5">This tool doesn't exist</h1><Btn v="secondary" onClick={() => navigate("home")}>See all tools</Btn></div>;
       if (tool.id === "bulk-rename") return <BulkRenamerPage tool={tool} onNav={navigate} />;
       if (tool.id === "sign-pdf") return <SignPdfPage tool={tool} onNav={navigate} />;
       if (tool.id === "verify-pdf") return <VerifyPdfPage tool={tool} onNav={navigate} />;
       return <ToolWorkspacePage key={tool.id} tool={tool} onNav={navigate} />;
     }
-    return <HomePage onSelect={(t) => navigate(`workspace/${t.id}`)} onNav={navigate} />;
+    return <HomePage onSelect={(t) => navigate(`workspace/${t.id}`)} />;
   };
 
   return (

@@ -4,7 +4,6 @@ import type { ToolJob, ToolFile } from "../../hooks/useToolJob";
 import type { ToolDef } from "../../config/tools";
 import { formatBytes } from "../../utils/format";
 import { plural } from "../../utils/fileTypes";
-import { GRID_BG } from "../../config/accents";
 import { Btn } from "../ui/Btn";
 import { FileDrop } from "./DropArea";
 import type { Config } from "./OptionFields";
@@ -25,7 +24,7 @@ function Results({ tool, job, editable }: { tool: ToolDef; job: ToolJob; editabl
     return (
       <div className="space-y-4" role="status">
         <div>
-          <h2 className="text-xl font-semibold text-foreground" style={{ fontFamily: "var(--font-display)" }}>That didn't work</h2>
+          <h2 className="font-display text-xl text-foreground">That didn't work</h2>
           <p className="text-sm text-destructive mt-1.5">{job.error ?? failed[0]?.error ?? "Something went wrong."}</p>
         </div>
         <Btn v="primary" className="w-full justify-center" onClick={job.edit}>Change and try again</Btn>
@@ -47,9 +46,9 @@ function Results({ tool, job, editable }: { tool: ToolDef; job: ToolJob; editabl
   return (
     <div className="space-y-4" role="status">
       <div>
-        <h2 className="text-2xl font-semibold text-foreground" style={{ fontFamily: "var(--font-display)" }}>{headline}</h2>
+        <h2 className="font-display text-2xl text-foreground">{headline}</h2>
         {sizes && (
-          <p className="text-sm text-foreground/75 mt-1" style={{ fontFamily: "var(--font-mono)" }}>
+          <p className="font-data text-sm text-foreground/75 mt-1">
             {sizes.percent > 0 ? `${formatBytes(sizes.before)} → ${formatBytes(sizes.after)}` : `${formatBytes(sizes.before)}. It can't be made smaller at this setting.`}
           </p>
         )}
@@ -78,7 +77,7 @@ export function Bench({ tool, job, action, problem, settings, configFor, childre
   settings?: ReactNode;
   configFor: (f: ToolFile | null) => Config;
   children: ReactNode;
-  /** Draw the grid behind the files (for previews, not for lists). */
+  /** Lay the files on the cutting mat (for previews, not for lists). */
   surface?: boolean;
 }) {
   const working = job.phase === "working";
@@ -90,11 +89,11 @@ export function Bench({ tool, job, action, problem, settings, configFor, childre
     <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 lg:gap-8 items-start pb-20">
       <FileDrop accepts={tool.accepts} onFiles={f => { if (job.phase === "edit") job.add(f); }} className="min-w-0">
         {(open, dragging) => (
-          <section aria-label="Your files" className={`rounded-2xl border overflow-hidden bg-card transition-colors ${dragging && job.phase === "edit" ? "border-primary ring-2 ring-primary/30" : "border-border"}`}>
-            <div className="p-4 sm:p-6 min-h-[340px]" style={surface ? GRID_BG : undefined}>{children}</div>
+          <section aria-label="Your files" className={`rounded-xl border overflow-hidden bg-card transition-colors ${dragging && job.phase === "edit" ? "border-primary ring-2 ring-primary/30" : "border-border"}`}>
+            <div className={`p-4 sm:p-7 ${surface ? "mat min-h-[420px]" : "min-h-[340px]"}`}>{children}</div>
             {job.phase === "edit" && (
               <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-t border-border text-sm">
-                <button onClick={open} className="text-sm flex items-center gap-1.5 font-medium text-primary hover:underline underline-offset-4"><Plus size={14} /> Add {job.files.length ? "more" : "files"}</button>
+                <button onClick={open} className="text-sm flex items-center gap-1.5 font-medium text-link hover:underline underline-offset-4"><Plus size={14} /> Add {job.files.length ? "more" : "files"}</button>
                 <button onClick={job.clear} className="text-sm text-foreground/70 hover:text-destructive transition-colors">Remove all</button>
               </div>
             )}
@@ -106,7 +105,7 @@ export function Bench({ tool, job, action, problem, settings, configFor, childre
         {job.phase === "expired" ? (
           <div className="space-y-4" role="status">
             <div>
-              <h2 className="text-xl font-semibold text-foreground" style={{ fontFamily: "var(--font-display)" }}>These results have expired</h2>
+              <h2 className="font-display text-xl text-foreground">These results have expired</h2>
               <p className="text-sm text-foreground/75 mt-1.5">Files are deleted after an hour. Yours are still open here, so you can run them again.</p>
             </div>
             <Btn v="primary" className="w-full justify-center" onClick={job.uploadAgain}>Use the same files again</Btn>

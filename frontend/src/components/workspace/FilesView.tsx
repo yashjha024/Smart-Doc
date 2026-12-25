@@ -44,9 +44,9 @@ function Row({ f, fact, job, comparing, onCompare, onPages, onSize }: {
               : <>{fact ? `${fact} · ` : ""}{formatBytes(f.size)}</>}
           </p>
         </div>
-        {(f.status === "uploading" || f.status === "working") && <Loader2 size={16} className="animate-spin text-primary shrink-0" aria-label={f.status === "uploading" ? "Uploading" : "Working"} />}
+        {(f.status === "uploading" || f.status === "working") && <Loader2 size={16} className="animate-spin text-link shrink-0" aria-label={f.status === "uploading" ? "Uploading" : "Working"} />}
         {f.status === "done" && onCompare && <button onClick={onCompare} aria-pressed={comparing} className="text-sm text-foreground/75 hover:text-foreground shrink-0">{comparing ? "Hide" : "Compare"}</button>}
-        {f.status === "done" && f.output && !f.outputs && <button onClick={() => void job.save(f.output, f.name)} aria-label={`Download ${f.name}`} className="p-2 rounded-md text-primary hover:bg-primary/10 shrink-0"><Download size={16} /></button>}
+        {f.status === "done" && f.output && !f.outputs && <button onClick={() => void job.save(f.output, f.name)} aria-label={`Download ${f.name}`} className="p-2 rounded-md text-link hover:bg-primary/10 shrink-0"><Download size={16} /></button>}
         {job.phase === "edit" && <button onClick={() => job.remove(f.id)} aria-label={`Remove ${f.name}`} className="p-2 rounded-md text-foreground/60 hover:text-destructive shrink-0"><X size={16} /></button>}
       </div>
       {comparing && f.output && m && <div className="mt-4"><CompareSlider file={f.file} output={f.output} before={m.original_size_bytes} after={m.compressed_size_bytes} /></div>}
@@ -54,9 +54,9 @@ function Row({ f, fact, job, comparing, onCompare, onPages, onSize }: {
         <ul className="mt-3 rounded-lg border border-border divide-y divide-border max-h-[50vh] overflow-y-auto">
           {f.outputs.map(o => (
             <li key={o.ref} className="flex items-center gap-3 pl-4 pr-2 py-1.5 text-sm">
-              <span className="flex-1 min-w-0 truncate text-foreground" style={{ fontFamily: "var(--font-mono)" }}>{o.name}</span>
+              <span className="font-data flex-1 min-w-0 truncate text-foreground">{o.name}</span>
               <span className="text-foreground/70 shrink-0">{formatBytes(o.size)}</span>
-              <button onClick={() => void job.save(o.ref, o.name.split("/").pop() || o.name)} aria-label={`Download ${o.name}`} className="p-2 rounded-md text-primary hover:bg-primary/10"><Download size={15} /></button>
+              <button onClick={() => void job.save(o.ref, o.name.split("/").pop() || o.name)} aria-label={`Download ${o.name}`} className="p-2 rounded-md text-link hover:bg-primary/10"><Download size={15} /></button>
             </li>
           ))}
         </ul>
@@ -107,7 +107,7 @@ export function FilesView({ tool, job }: { tool: ToolDef; job: ToolJob }) {
               <label htmlFor="target" className="block text-sm font-semibold text-foreground mb-1.5">Or stay under</label>
               <div className="relative">
                 <input id="target" type="number" min={1} value={target} placeholder="No limit" disabled={!editing} onChange={e => setTarget(e.target.value === "" ? "" : Math.max(1, Number(e.target.value)))}
-                  className="w-full px-3 py-2 pr-10 rounded-lg border border-foreground/15 bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60" style={{ fontFamily: "var(--font-mono)" }} />
+                  className="font-data w-full px-3 py-2 pr-10 rounded-lg border border-foreground/25 bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-60" />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-foreground/60 pointer-events-none">KB</span>
               </div>
               <p className="text-xs text-foreground/70 mt-1.5">We use the best quality that fits. This replaces the quality setting.</p>

@@ -84,7 +84,7 @@ function NoPreview({ name, className }: { name: string; className: string }) {
   return (
     <div className={`flex flex-col items-center justify-center gap-1 rounded-md bg-muted text-foreground/60 ${className}`}>
       <FileIcon size={18} aria-hidden="true" />
-      <span className="text-xs" style={{ fontFamily: "var(--font-mono)" }}>{formatName(name)}</span>
+      <span className="font-data text-xs">{formatName(name)}</span>
     </div>
   );
 }

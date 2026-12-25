@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ToolDef } from "../config/tools";
 import { Btn } from "../components/ui/Btn";
 import { ToolHeader } from "../components/ui/ToolHeader";
+import { useHandedOff } from "../lib/handoff";
 import { api } from "../services/api";
 import type { BulkRenameItemResult, DocumentRecord } from "../types/api";
 import type { AppRoute } from "../types/navigation";
@@ -76,6 +77,8 @@ export function BulkRenamerPage({ tool, onNav }: { tool: ToolDef; onNav: (p: App
     setBusy(null);
   };
 
+  useHandedOff(files => void upload(files));
+
   const toggle = (id: number) => setSelected(prev => {
     const next = new Set(prev);
     next.has(id) ? next.delete(id) : next.add(id);
@@ -118,19 +121,19 @@ export function BulkRenamerPage({ tool, onNav }: { tool: ToolDef; onNav: (p: App
         <ToolHeader tool={tool} onNav={onNav} />
         {documents.length === 0 ? (
           busy === "upload"
-            ? <p className="min-h-[56vh] flex items-center justify-center gap-2 text-foreground/75" role="status"><Loader2 size={18} className="animate-spin text-primary" /> Uploading…</p>
+            ? <p className="min-h-[56vh] flex items-center justify-center gap-2 text-foreground/75" role="status"><Loader2 size={18} className="animate-spin text-link" /> Uploading…</p>
             : <DropArea accepts={ACCEPT} title="Drop the documents to rename" onFiles={f => void upload(f)} />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 lg:gap-8 items-start">
             <FileDrop accepts={ACCEPT} onFiles={f => { if (!busy) void upload(f); }} className="min-w-0">
               {(open, dragging) => (
-                <section aria-label="Your documents" className={`rounded-2xl border bg-card overflow-hidden ${dragging ? "border-primary ring-2 ring-primary/30" : "border-border"}`}>
+                <section aria-label="Your documents" className={`rounded-xl border bg-card overflow-hidden ${dragging ? "border-primary ring-2 ring-primary/30" : "border-border"}`}>
                   <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-border text-sm">
                     <label className="text-sm flex items-center gap-3 text-foreground cursor-pointer">
                       <input type="checkbox" checked={allSelected} onChange={toggleAll} disabled={!!busy} className="accent-primary" />
                       {selected.size} of {plural(documents.length, "document")} selected
                     </label>
-                    <button onClick={open} disabled={!!busy} className="text-sm flex items-center gap-1.5 font-medium text-primary hover:underline underline-offset-4 disabled:opacity-50"><Plus size={14} /> Add more</button>
+                    <button onClick={open} disabled={!!busy} className="text-sm flex items-center gap-1.5 font-medium text-link hover:underline underline-offset-4 disabled:opacity-50"><Plus size={14} /> Add more</button>
                   </div>
                   <ul className="divide-y divide-border">
                     {documents.map(doc => {
@@ -143,7 +146,7 @@ export function BulkRenamerPage({ tool, onNav }: { tool: ToolDef; onNav: (p: App
                             <span className="min-w-0 flex-1 grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-4 gap-y-1 items-center text-sm">
                               <span className={`truncate ${renamed ? "text-foreground/70" : "font-medium text-foreground"}`} title={doc.original_filename}>{doc.original_filename}</span>
                               <ArrowRight size={14} aria-hidden="true" className="hidden sm:block text-foreground/50" />
-                              {renamed ? <span className="truncate font-medium text-teal-700 dark:text-teal-400" title={doc.stored_filename} style={{ fontFamily: "var(--font-mono)" }}>{doc.stored_filename}</span>
+                              {renamed ? <span className="font-data truncate font-medium text-teal-700 dark:text-teal-400" title={doc.stored_filename}>{doc.stored_filename}</span>
                                 : r?.status === "failed" ? <span className="text-destructive">{readable(r.error)}</span>
                                 : <span className="text-foreground/60">{busy === "rename" && selected.has(doc.id) ? "Reading…" : "Not renamed yet"}</span>}
                             </span>
@@ -159,25 +162,25 @@ export function BulkRenamerPage({ tool, onNav }: { tool: ToolDef; onNav: (p: App
             <aside aria-label="Naming" className="lg:sticky lg:top-[88px] space-y-5">
               <div>
                 <label htmlFor="br-template" className="block text-sm font-semibold text-foreground mb-1.5">New name</label>
-                <input id="br-template" value={template} onChange={e => setTemplate(e.target.value)} disabled={!!busy} className={inputClass} style={{ fontFamily: "var(--font-mono)" }} />
+                <input id="br-template" value={template} onChange={e => setTemplate(e.target.value)} disabled={!!busy} className={`${inputClass} font-data`} />
                 <p className="text-xs text-foreground/70 mt-3 mb-1.5">Add something we find in the document:</p>
                 <div className="flex flex-wrap gap-1.5">
                   {PLACEHOLDERS.map(p => (
-                    <button key={p} type="button" onClick={() => setTemplate(t => t + p)} disabled={!!busy} className="text-xs px-2 py-1 rounded-md border border-foreground/15 text-foreground hover:border-primary hover:text-primary transition-colors disabled:opacity-60">{p.slice(1, -1).replace("_", " ")}</button>
+                    <button key={p} type="button" onClick={() => setTemplate(t => t + p)} disabled={!!busy} className="text-xs px-2 py-1 rounded-md border border-foreground/15 text-foreground hover:border-primary hover:text-link transition-colors disabled:opacity-60">{p.slice(1, -1).replace("_", " ")}</button>
                   ))}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="br-prefix" className="block text-sm font-semibold text-foreground mb-1.5">Before</label>
-                  <input id="br-prefix" value={prefix} onChange={e => setPrefix(e.target.value)} disabled={!!busy} placeholder="Cert_" className={inputClass} style={{ fontFamily: "var(--font-mono)" }} />
+                  <input id="br-prefix" value={prefix} onChange={e => setPrefix(e.target.value)} disabled={!!busy} placeholder="Cert_" className={`${inputClass} font-data`} />
                 </div>
                 <div>
                   <label htmlFor="br-suffix" className="block text-sm font-semibold text-foreground mb-1.5">After</label>
-                  <input id="br-suffix" value={suffix} onChange={e => setSuffix(e.target.value)} disabled={!!busy} placeholder="_2026" className={inputClass} style={{ fontFamily: "var(--font-mono)" }} />
+                  <input id="br-suffix" value={suffix} onChange={e => setSuffix(e.target.value)} disabled={!!busy} placeholder="_2026" className={`${inputClass} font-data`} />
                 </div>
               </div>
-              <p className="text-sm text-foreground/75 break-all" style={{ fontFamily: "var(--font-mono)" }}>{example}</p>
+              <p className="font-data text-sm text-foreground/75 break-all">{example}</p>
               <div className="space-y-2">
                 <Btn v="primary" sz="lg" className="w-full justify-center" disabled={!!busy || selected.size === 0} onClick={rename}>{busy === "rename" ? <><Loader2 size={16} className="animate-spin" /> Reading…</> : `Rename ${plural(selected.size, "document")}`}</Btn>
                 <Btn v="secondary" className="w-full justify-center" disabled={!!busy || selected.size === 0} onClick={download}><Download size={14} /> {busy === "download" ? "Downloading…" : "Download selected"}</Btn>

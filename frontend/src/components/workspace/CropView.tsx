@@ -109,7 +109,7 @@ function CropStage({ file, size, box, lock, disabled, onSize, onError, onChange 
               <div tabIndex={disabled ? -1 : 0} role="group" onKeyDown={onKey} onPointerDown={e => begin(e, "move")} {...events}
                 aria-label="Crop frame. Arrow keys move it, Shift and arrow keys resize it."
                 className={`absolute outline outline-2 -outline-offset-2 outline-white focus-visible:outline-primary touch-none ${disabled ? "" : "cursor-move"}`}
-                style={{ ...place, boxShadow: "0 0 0 100vmax rgba(17,17,16,0.6)" }}>
+                style={{ ...place, boxShadow: "0 0 0 100vmax rgba(6,28,25,0.68)" }}>
                 <span className="absolute inset-y-0 left-1/3 w-1/3 border-x border-white/35 pointer-events-none" />
                 <span className="absolute inset-x-0 top-1/3 h-1/3 border-y border-white/35 pointer-events-none" />
               </div>
@@ -161,7 +161,7 @@ export function CropView({ tool, job }: { tool: ToolDef; job: ToolJob }) {
             onChange={b => setBoxes(prev => ({ ...prev, [active.id]: b }))} />
         )}
       </div>
-      <p className="mt-4 text-center text-sm text-foreground/75" style={{ fontFamily: "var(--font-mono)" }}>
+      <p className="font-data mt-4 text-center text-sm text-foreground/75">
         {size && out ? <>{size.w} × {size.h} → <span className="text-foreground font-medium">{out.w} × {out.h}</span></> : " "}
       </p>
       {active.error && <p className="text-center text-sm text-destructive mt-1">{active.error}</p>}

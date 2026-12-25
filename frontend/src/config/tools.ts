@@ -61,7 +61,7 @@ export const TOOLS: ToolDef[] = [
     { id: "height", label: "Height", type: "number", unit: "px", min: 1, max: 12000, defaultValue: "", placeholder: "e.g. 800", showIf: { option: "mode", values: ["fit", "exact"] } },
   ] },
   { id: "crop-image", name: "Crop Image", description: "Trim images to any shape or ratio", longDescription: "Drag the frame over the part you want to keep.", category: "image", Icon: Crop, accent: "blue", accepts: ".jpg,.jpeg,.png,.webp,.gif,.bmp,.tif,.tiff", status: "available", options: [] },
-  { id: "bulk-rename", name: "Bulk Rename", description: "Rename hundreds of files at once", longDescription: "Reads each document and names it by what's inside, such as its account or invoice number.", category: "file", Icon: Tag, accent: "teal", accepts: "*", popular: true, status: "available", options: [] },
+  { id: "bulk-rename", name: "Bulk Rename", description: "Rename hundreds of files at once", longDescription: "Reads each document and names it by what's inside, such as its account or invoice number.", category: "file", Icon: Tag, accent: "teal", accepts: ".pdf,.jpg,.jpeg,.png", popular: true, status: "available", options: [] },
   { id: "zip-files", name: "Zip Files", description: "Bundle multiple files into one ZIP", longDescription: "Packs files of any kind into one ZIP.", category: "file", Icon: Archive, accent: "teal", accepts: "*", status: "available", options: [], combinesFiles: true },
   { id: "unzip-files", name: "Unzip Files", description: "Extract ZIP and TAR archives", longDescription: "Opens a ZIP or TAR so you can take out one file or all of them.", category: "file", Icon: Folder, accent: "teal", accepts: ".zip,.tar,.tgz,.gz,.bz2", status: "available", options: [] },
 ];

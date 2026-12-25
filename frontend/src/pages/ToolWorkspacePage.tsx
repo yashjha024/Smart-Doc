@@ -1,5 +1,6 @@
 import type { ToolDef } from "../config/tools";
 import type { AppRoute } from "../types/navigation";
+import { useHandedOff } from "../lib/handoff";
 import { useToolJob } from "../hooks/useToolJob";
 import { Btn } from "../components/ui/Btn";
 import { ToolHeader } from "../components/ui/ToolHeader";
@@ -23,6 +24,7 @@ const DROP_TITLE = { pdf: "Drop your PDFs here", image: "Drop your pictures here
 /** Every tool's page. What it shows once it has files is up to the tool's own view. */
 export function ToolWorkspacePage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRoute) => void }) {
   const job = useToolJob(tool);
+  useHandedOff(job.add);
   const View = VIEWS[tool.id] ?? FilesView;
   const title = tool.id === "image-to-pdf" ? DROP_TITLE.image : tool.id === "unzip-files" ? "Drop a ZIP or TAR here" : DROP_TITLE[tool.category];
   return (

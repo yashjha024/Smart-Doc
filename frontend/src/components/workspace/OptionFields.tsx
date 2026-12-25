@@ -2,7 +2,7 @@ import type { ToolDef, ToolOptionDef } from "../../config/tools";
 
 export type Config = Record<string, any>;
 
-export const inputClass = "w-full px-3 py-2 rounded-lg border border-foreground/15 bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors disabled:opacity-60";
+export const inputClass = "w-full px-3 py-2 rounded-lg border border-foreground/25 bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors disabled:opacity-60";
 
 export const defaultConfig = (tool: ToolDef): Config => Object.fromEntries(tool.options.map(o => [o.id, o.defaultValue]));
 
@@ -47,7 +47,7 @@ export function NumberField({ id, label, unit, value, onChange, min, max, placeh
       <label htmlFor={id} className="block text-sm font-semibold text-foreground mb-1.5">{label}</label>
       <div className="relative">
         <input id={id} type="number" inputMode="numeric" min={min} max={max} value={value} disabled={disabled} placeholder={placeholder}
-          onChange={e => onChange(e.target.value === "" ? "" : Number(e.target.value))} className={`${inputClass} ${unit ? "pr-9" : ""}`} style={{ fontFamily: "var(--font-mono)" }} />
+          onChange={e => onChange(e.target.value === "" ? "" : Number(e.target.value))} className={`font-data ${inputClass} ${unit ? "pr-9" : ""}`} />
         {unit && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-foreground/60 pointer-events-none">{unit}</span>}
       </div>
     </div>
@@ -61,11 +61,11 @@ function Slider({ opt, value, onChange, disabled }: { opt: ToolOptionDef; value:
     <div>
       <div className="flex items-baseline justify-between mb-3">
         <label htmlFor={`opt-${opt.id}`} className="text-sm font-semibold text-foreground">{opt.label}</label>
-        <output htmlFor={`opt-${opt.id}`} className="text-sm text-foreground" style={{ fontFamily: "var(--font-mono)" }}>{value}{opt.unit}</output>
+        <output htmlFor={`opt-${opt.id}`} className="font-data text-sm text-foreground">{value}{opt.unit}</output>
       </div>
       <input id={`opt-${opt.id}`} type="range" min={opt.min} max={opt.max} step={opt.step ?? 1} value={value} disabled={disabled}
         onChange={e => onChange(Number(e.target.value))} style={{ background: `linear-gradient(to right, var(--primary) ${filled}%, var(--switch-background) ${filled}%)` }}
-        className="block w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-4 focus-visible:ring-offset-background [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary" />
+        className="block w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary" />
     </div>
   );
 }

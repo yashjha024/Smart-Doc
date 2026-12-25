@@ -45,7 +45,7 @@ export function ResizeView({ tool, job }: { tool: ToolDef; job: ToolJob }) {
       settings={<OptionFields tool={tool} config={config} onChange={setConfig} disabled={job.phase !== "edit"} />}>
       {unseen[active.id] ? <Cover file={active.file} className="h-64" />
         : <ResizeStage key={active.id} file={active.file} from={from} to={to} onSize={s => learnSize(active.id, s)} onError={() => setUnseen(prev => ({ ...prev, [active.id]: true }))} />}
-      <p className="mt-4 text-center text-sm text-foreground/75" style={{ fontFamily: "var(--font-mono)" }}>
+      <p className="font-data mt-4 text-center text-sm text-foreground/75">
         {from ? <>{from.w} × {from.h}{to && <> → <span className="text-foreground font-medium">{to.w} × {to.h}</span></>}</> : unseen[active.id] ? "No preview for this format. It will still be resized." : " "}
       </p>
       {active.error && <p className="text-center text-sm text-destructive mt-1">{active.error}</p>}

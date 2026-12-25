@@ -6,6 +6,7 @@ import { Btn } from "../components/ui/Btn";
 import { ToolHeader } from "../components/ui/ToolHeader";
 import { DropArea } from "../components/workspace/DropArea";
 import { SignatureReport } from "../components/sign/SignatureReport";
+import { useHandedOff } from "../lib/handoff";
 import { api, type VerifyReport } from "../services/api";
 import type { AppRoute } from "../types/navigation";
 
@@ -27,6 +28,8 @@ export function VerifyPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRo
     }
   };
 
+  useHandedOff(files => void check(files[0]));
+
   return (
     <div className="flex-1 bg-background pt-[64px]">
       <div className="max-w-6xl mx-auto px-5 lg:px-8 pb-20">
@@ -38,7 +41,7 @@ export function VerifyPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRo
             <Btn v="secondary" onClick={() => setResult(null)}>Check another PDF</Btn>
           </div>
         ) : busy ? (
-          <p className="min-h-[56vh] flex items-center justify-center gap-2 text-foreground/75" role="status"><Loader2 size={18} className="animate-spin text-primary" /> Checking signatures…</p>
+          <p className="min-h-[56vh] flex items-center justify-center gap-2 text-foreground/75" role="status"><Loader2 size={18} className="animate-spin text-link" /> Checking signatures…</p>
         ) : <DropArea accepts=".pdf" title="Drop a signed PDF here" multiple={false} onFiles={f => void check(f[0])} />}
       </div>
     </div>

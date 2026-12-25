@@ -101,7 +101,7 @@ export function PlacedSignature({ p, url, label, scale, pageW, pageH, selected, 
     }
   };
 
-  const handle = "absolute w-6 h-6 rounded-full bg-card border border-primary text-primary flex items-center justify-center shadow-sm touch-none";
+  const handle = "absolute w-6 h-6 rounded-full bg-card border border-primary text-link flex items-center justify-center shadow-sm touch-none";
 
   return (
     <div
