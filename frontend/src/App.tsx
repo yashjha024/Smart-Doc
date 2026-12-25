@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { MotionConfig } from "motion/react";
 import { Toaster } from "sonner";
 import { Navbar } from "./components/ui/Navbar";
 import { Footer } from "./components/ui/Footer";
@@ -44,12 +45,13 @@ export function App() {
       if (tool.id === "bulk-rename") return <BulkRenamerPage tool={tool} onNav={navigate} />;
       if (tool.id === "sign-pdf") return <SignPdfPage tool={tool} onNav={navigate} />;
       if (tool.id === "verify-pdf") return <VerifyPdfPage tool={tool} onNav={navigate} />;
-      return <ToolWorkspacePage tool={tool} onNav={navigate} />;
+      return <ToolWorkspacePage key={tool.id} tool={tool} onNav={navigate} />;
     }
     return <HomePage onSelect={(t) => navigate(`workspace/${t.id}`)} onNav={navigate} />;
   };
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="flex flex-col min-h-screen bg-background">
       <a href="#main" onClick={e => { e.preventDefault(); document.getElementById("main")?.focus(); }}
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-primary-foreground">Skip to content</a>
@@ -60,5 +62,6 @@ export function App() {
       {!isWorkspace && <Footer onNavigate={navigate} />}
       <Toaster position="bottom-right" theme={isDark ? "dark" : "light"} />
     </div>
+    </MotionConfig>
   );
 }

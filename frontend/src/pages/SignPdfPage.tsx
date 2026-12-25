@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Home, ChevronRight, Upload, Lock, Plus, Copy, Trash2, RotateCw, Download, RotateCcw, Loader2, CheckCircle2, AlertCircle, Info } from "lucide-react";
+import { Plus, Copy, Trash2, RotateCw, Download, RotateCcw, Loader2, CheckCircle2, AlertCircle, Info } from "lucide-react";
 import { toast } from "sonner";
 import { ToolDef } from "../config/tools";
-import { ACCENTS, GRID_BG } from "../config/accents";
 import { Btn } from "../components/ui/Btn";
+import { ToolHeader } from "../components/ui/ToolHeader";
+import { DropArea } from "../components/workspace/DropArea";
 import { PdfPage } from "../components/sign/PdfPage";
 import { PlacedSignature, type Placement } from "../components/sign/PlacedSignature";
 import { SignatureMaker, type SignatureAsset } from "../components/sign/SignatureMaker";
@@ -21,7 +22,6 @@ const DEFAULT_SIG_WIDTH = 170; // PDF points (~6 cm)
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRoute) => void }) {
-  const ta = ACCENTS[tool.accent];
   const [step, setStep] = useState<Step>("upload");
   const [file, setFile] = useState<File | null>(null);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
@@ -37,8 +37,6 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
   const [cert, setCert] = useState<CertificateOptions>(EMPTY_CERTIFICATE);
   const [report, setReport] = useState<VerifyReport | null>(null);
   const [newCertificate, setNewCertificate] = useState<string | null>(null);
-  const [drag, setDrag] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
   const column = useRef<HTMLDivElement>(null);
   const [columnWidth, setColumnWidth] = useState(0);
 
@@ -209,44 +207,12 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
 
   return (
     <div className="flex-1 bg-background">
-      <div className="pointer-events-none fixed inset-0 opacity-60" style={GRID_BG} />
-      <input ref={fileInput} type="file" accept=".pdf,application/pdf" className="hidden" onChange={e => { void choosePdf(e.target.files?.[0]); e.target.value = ""; }} />
       <div className="relative pt-[64px]">
         <div className="max-w-6xl mx-auto px-5 lg:px-8 pb-24">
-          <nav className="flex items-center gap-2 py-6 text-sm text-muted-foreground" aria-label="Breadcrumb">
-            <button onClick={() => onNav("home")} className="hover:text-foreground transition-colors flex items-center gap-1"><Home size={13} /> All tools</button>
-            <ChevronRight size={12} />
-            <span className={`font-medium ${ta.icon}`}>{tool.name}</span>
-          </nav>
-
-          <div className="flex items-start gap-4 mb-8 pb-8 border-b border-border">
-            <div className={`w-12 h-12 rounded-xl flex items-center justify-center border flex-shrink-0 ${ta.bg} ${ta.border}`}><tool.Icon size={20} className={ta.icon} /></div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2.5 mb-1.5 flex-wrap">
-                <h1 className="text-2xl font-semibold text-foreground tracking-tight" style={{ fontFamily: "var(--font-display)" }}>{tool.name}</h1>
-                <span className={`text-[11px] px-2 py-0.5 rounded-full border font-semibold uppercase tracking-wider ${ta.bg} ${ta.border} ${ta.icon}`}>{tool.category}</span>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed max-w-xl">{tool.longDescription}</p>
-            </div>
-          </div>
+          <ToolHeader tool={tool} onNav={onNav} />
 
           {/* ─── Upload ─── */}
-          {step === "upload" && (
-            <div role="button" tabIndex={0} aria-label="Choose a PDF to sign"
-              onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.current?.click(); } }}
-              onClick={() => fileInput.current?.click()}
-              onDragOver={e => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
-              onDrop={e => { e.preventDefault(); setDrag(false); void choosePdf(e.dataTransfer.files?.[0]); }}
-              className={`max-w-3xl mx-auto flex flex-col items-center justify-center gap-4 p-12 rounded-2xl border-2 border-dashed transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${drag ? "border-primary/60 bg-primary/[0.04]" : "border-border hover:border-foreground/[0.20] hover:bg-foreground/[0.015]"}`}>
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center border ${drag ? `${ta.bg} ${ta.border}` : "bg-muted border-border"}`}><Upload size={22} className={drag ? ta.icon : "text-muted-foreground"} /></div>
-              <div className="text-center">
-                <p className="text-base font-semibold text-foreground mb-1">{drag ? "Release to open" : "Drop the PDF you want to sign"}</p>
-                <p className="text-sm text-muted-foreground">or click to browse your computer</p>
-              </div>
-              <span className="text-xs text-muted-foreground px-2.5 py-1 rounded-full bg-muted" style={{ fontFamily: "var(--font-mono)" }}>.pdf</span>
-              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/70"><Lock size={10} /> Files are automatically deleted after 1 hour</div>
-            </div>
-          )}
+          {step === "upload" && <DropArea accepts=".pdf" title="Drop the PDF you want to sign" multiple={false} onFiles={f => void choosePdf(f[0])} />}
 
           {/* ─── Place ─── */}
           {(step === "place" || step === "signing") && doc && (
@@ -274,7 +240,7 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
                 <div className="rounded-xl border border-border bg-card overflow-hidden">
                   <div className="px-4 py-2.5 border-b border-border bg-muted/30 flex items-center justify-between">
                     <span className="text-xs font-medium text-muted-foreground" style={{ fontFamily: "var(--font-mono)" }}>Your signatures</span>
-                    <span className="text-[11px] text-muted-foreground">page {currentPage} of {pages.length}</span>
+                    <span className="text-xs text-muted-foreground">page {currentPage} of {pages.length}</span>
                   </div>
                   <div className="p-3 space-y-2">
                     {signatures.map(s => (
@@ -287,7 +253,7 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
                     <Btn v={signatures.length ? "secondary" : "primary"} className="w-full justify-center" onClick={() => setMakerOpen(true)} disabled={step !== "place"}>
                       <Plus size={14} /> {signatures.length ? "New signature" : "Create your signature"}
                     </Btn>
-                    {signatures.length > 0 && <p className="text-[11px] text-muted-foreground text-center">Click a signature to add it to the page in view</p>}
+                    {signatures.length > 0 && <p className="text-xs text-muted-foreground text-center">Click a signature to add it to the page in view</p>}
                   </div>
                 </div>
 
@@ -299,7 +265,7 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
                       <Btn v="danger" sz="sm" className="justify-center" onClick={() => remove(selected.id)}><Trash2 size={13} /> Remove</Btn>
                     </div>
                     {pages.length > 1 && <Btn v="secondary" sz="sm" className="w-full justify-center" onClick={copyToAllPages}><Copy size={13} /> Copy to all pages</Btn>}
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">Drag to move · corner to resize · top handle to rotate. Keyboard: arrows move, R rotates, Delete removes.</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">Drag to move · corner to resize · top handle to rotate. Keyboard: arrows move, R rotates, Delete removes.</p>
                   </div>
                 )}
 
@@ -307,7 +273,7 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
 
                 <div className="rounded-xl border border-border bg-card p-3 space-y-3">
                   {!cert.enabled && (
-                    <div className="flex items-start gap-2 text-[11px] text-muted-foreground leading-relaxed">
+                    <div className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
                       <Info size={12} className="flex-shrink-0 mt-0.5" />
                       <span>A signature picture alone doesn't prove who signed. Add a certificate above for that.</span>
                     </div>

@@ -245,7 +245,7 @@ export interface VerifyReport {
 type UploadConfig = { mode: "direct" | "blob"; max_upload_mb: number };
 let uploadConfig: Promise<UploadConfig> | null = null;
 
-function getUploadConfig(): Promise<UploadConfig> {
+export function getUploadConfig(): Promise<UploadConfig> {
   uploadConfig ??= request<UploadConfig>("/files/upload-config").catch(err => { uploadConfig = null; throw err; });
   return uploadConfig;
 }

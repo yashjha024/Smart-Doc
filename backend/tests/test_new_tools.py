@@ -156,3 +156,54 @@ def test_pdf_to_word(client):
     with zipfile.ZipFile(io.BytesIO(out)) as zf:  # a .docx is a zip
         xml = zf.read("word/document.xml").decode("utf-8")
     assert "Page 1" in xml and "Page 2" in xml
+
+
+# ─── Crop to a dragged frame ──────────────────────────────────────────────
+
+def quadrants(size=(400, 200)) -> Image.Image:
+    """Red / green / blue / white quarters, so we can tell which part was kept."""
+    w, h = size
+    img = Image.new("RGB", size, "white")
+    img.paste((255, 0, 0), (0, 0, w // 2, h // 2))
+    img.paste((0, 255, 0), (w // 2, 0, w, h // 2))
+    img.paste((0, 0, 255), (0, h // 2, w // 2, h))
+    return img
+
+
+def test_crop_box_keeps_exactly_the_frame(client):
+    buf = io.BytesIO(); quadrants().save(buf, "PNG")
+    ref = upload(client, "q.png", buf.getvalue())
+    job = run_job(client, "crop-image", [ref], {"box": {"x": 0.5, "y": 0, "width": 0.5, "height": 0.5}})
+    assert job["status"] == "completed", job["error_information"]
+    out = Image.open(io.BytesIO(download(client, job["output_files"][0]))).convert("RGB")
+    assert out.size == (200, 100)
+    assert out.getcolors() == [(200 * 100, (0, 255, 0))]  # only the green quarter
+
+
+def test_crop_box_follows_exif_rotation(client):
+    """A phone photo stored sideways: the frame refers to the picture as people see it."""
+    img = quadrants((200, 400))
+    exif = Image.Exif(); exif[0x0112] = 6  # show rotated 90 degrees clockwise
+    buf = io.BytesIO(); img.save(buf, "JPEG", quality=95, exif=exif)
+    ref = upload(client, "phone.jpg", buf.getvalue())
+    # Displayed, the picture is 400x200 and its top-right quarter is the stored top-left (red).
+    job = run_job(client, "crop-image", [ref], {"box": {"x": 0.5, "y": 0, "width": 0.5, "height": 0.5}})
+    out = Image.open(io.BytesIO(download(client, job["output_files"][0]))).convert("RGB")
+    assert out.size == (200, 100)
+    r, g, b = out.getpixel((100, 50))
+    assert r > 230 and g < 40 and b < 40
+
+
+@pytest.mark.parametrize("box", [{"x": 0, "y": 0, "width": 0, "height": 1}, {"x": 0, "y": 0}, "nonsense"])
+def test_crop_box_rejects_bad_frames(client, box):
+    ref = upload(client, "pic.png", make_image("PNG", (80, 60)))
+    job = run_job(client, "crop-image", [ref], {"box": box})
+    assert job["status"] == "failed"
+    assert "crop frame" in job["error_information"]
+
+
+def test_crop_box_outside_picture_is_clamped(client):
+    ref = upload(client, "pic.png", make_image("PNG", (100, 100)))
+    job = run_job(client, "crop-image", [ref], {"box": {"x": 0.5, "y": -0.2, "width": 2, "height": 0.7}})
+    assert job["status"] == "completed", job["error_information"]
+    assert image_size(download(client, job["output_files"][0])) == (50, 50)

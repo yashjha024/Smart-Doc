@@ -53,7 +53,7 @@ export function PdfPage({ doc, pageNumber, widthPts, heightPts, cssWidth, onPoin
       onPointerDown={e => { if (e.target === e.currentTarget || e.target === canvas.current) onPointerDownBlank?.(); }}>
       <canvas ref={canvas} aria-label={`Page ${pageNumber}`} className="absolute inset-0 w-full h-full" />
       {!rendered && <div className="absolute inset-0 flex items-center justify-center text-xs text-neutral-400">Loading page {pageNumber}…</div>}
-      <span className="absolute -left-1 top-1 -translate-x-full text-[11px] text-muted-foreground hidden sm:block" style={{ fontFamily: "var(--font-mono)" }}>{pageNumber}</span>
+      <span className="absolute -left-1 top-1 -translate-x-full text-xs text-muted-foreground hidden sm:block" style={{ fontFamily: "var(--font-mono)" }}>{pageNumber}</span>
       {children}
     </div>
   );

@@ -49,7 +49,7 @@ export function HeroMock() {
                     <p className="text-sm font-medium truncate" style={{ fontFamily: "var(--font-sans)", color: "rgba(255,255,255,0.85)" }}>{job.name}</p>
                     <p className="text-xs" style={{ fontFamily: "var(--font-sans)", color: done ? "#34d399" : "rgba(255,255,255,0.35)" }}>{done ? `${job.saving}% smaller — ready to download` : "Working on it…"}</p>
                   </div>
-                  {done && <div className="flex-shrink-0 px-2 py-0.5 rounded-full" style={{ background: "rgba(52,211,153,0.12)", border: "1px solid rgba(52,211,153,0.25)" }}><span className="text-[10px] font-semibold" style={{ color: "#34d399" }}>Done</span></div>}
+                  {done && <div className="flex-shrink-0 px-2 py-0.5 rounded-full" style={{ background: "rgba(52,211,153,0.12)", border: "1px solid rgba(52,211,153,0.25)" }}><span className="text-xs font-semibold" style={{ color: "#34d399" }}>Done</span></div>}
                 </div>
                 <div className="h-1 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.07)" }}>
                   <motion.div className="h-full rounded-full" style={{ background: done ? "#34d399" : "#d97328" }} animate={{ width: `${lp}%` }} transition={{ duration: 0.25 }} />

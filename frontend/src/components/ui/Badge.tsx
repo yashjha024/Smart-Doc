@@ -8,5 +8,5 @@ export function Badge({ variant, children }: { variant: "popular" | "beta" | "co
     success: "text-teal-700 dark:text-teal-300 bg-teal-500/10 border-teal-500/25 dark:border-teal-400/20",
     new: "text-primary bg-primary/10 border-primary/20",
   };
-  return <span className={`inline-flex items-center gap-1 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider rounded-full border ${s[variant]}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 px-1.5 py-px text-xs font-semibold uppercase tracking-wider rounded-full border ${s[variant]}`}>{children}</span>;
 }

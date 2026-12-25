@@ -120,7 +120,7 @@ export function HomePage({ onSelect, onNav }: { onSelect: (t: ToolDef) => void; 
               </div>
               {soon.length > 0 && (
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] text-muted-foreground/60 uppercase tracking-widest font-medium mr-1" style={{ fontFamily: "var(--font-mono)" }}>Coming soon</span>
+                  <span className="text-xs text-muted-foreground/60 uppercase tracking-widest font-medium mr-1" style={{ fontFamily: "var(--font-mono)" }}>Coming soon</span>
                   {soon.map(t => {
                     const SoonIcon = t.Icon;
                     return (

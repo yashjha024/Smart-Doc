@@ -266,7 +266,7 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
                   <button key={f.family} type="button" role="radio" aria-checked={font === f.family} onClick={() => setFont(f.family)}
                     className={`flex items-center justify-between px-4 py-2 rounded-xl border transition-colors ${font === f.family ? "border-primary bg-primary/5" : "border-border hover:border-foreground/20"}`}>
                     <span className="text-2xl truncate" style={{ fontFamily: `"${f.family}", cursive`, color: INK[typeInk] }}>{name.trim() || "Your Name"}</span>
-                    <span className="text-[11px] text-muted-foreground ml-3 shrink-0">{f.label}</span>
+                    <span className="text-xs text-muted-foreground ml-3 shrink-0">{f.label}</span>
                   </button>
                 ))}
               </div>

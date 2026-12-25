@@ -2,6 +2,9 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
 let lib: Promise<typeof import("pdfjs-dist")> | null = null;
+// One worker for every document. By default pdf.js starts a new one per file, and each
+// loads 1.3 MB of code, so several PDFs at once took seconds to appear.
+let worker: import("pdfjs-dist").PDFWorker | null = null;
 
 function loadPdfJs() {
   lib ??= Promise.all([
@@ -17,7 +20,9 @@ function loadPdfJs() {
 /** Opens a PDF from a local File (no upload needed to preview it). */
 export async function openPdf(file: File): Promise<PDFDocumentProxy> {
   const pdfjs = await loadPdfJs();
-  return pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const data = new Uint8Array(await file.arrayBuffer());
+  if (!worker || worker.destroyed) worker = new pdfjs.PDFWorker();
+  return pdfjs.getDocument({ data, worker }).promise;
 }
 
 export type { PDFDocumentProxy };

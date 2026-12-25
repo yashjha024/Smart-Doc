@@ -43,7 +43,7 @@ export function CertificatePanel({ value, onChange, disabled }: { value: Certifi
         <input type="checkbox" className="mt-1 accent-primary" checked={value.enabled} disabled={disabled} onChange={e => set({ enabled: e.target.checked })} />
         <span>
           <span className="text-sm font-semibold text-foreground flex items-center gap-1.5"><ShieldCheck size={14} className="text-teal-600 dark:text-teal-400" /> Also sign with a certificate</span>
-          <span className="block text-[11px] text-muted-foreground leading-relaxed mt-0.5">Adds a SHA-256 digital signature. PDF readers then show who signed, and any later change breaks it.</span>
+          <span className="block text-xs text-muted-foreground leading-relaxed mt-0.5">Adds a SHA-256 digital signature. PDF readers then show who signed, and any later change breaks it.</span>
         </span>
       </label>
 
@@ -84,7 +84,7 @@ export function CertificatePanel({ value, onChange, disabled }: { value: Certifi
                 <input id="cert-new-password" type="password" autoComplete="new-password" placeholder="Password for your certificate file" value={value.password}
                   disabled={disabled} onChange={e => set({ password: e.target.value })} className={input} />
               </div>
-              <p className="flex gap-1.5 text-[11px] text-muted-foreground leading-relaxed">
+              <p className="flex gap-1.5 text-xs text-muted-foreground leading-relaxed">
                 <Info size={11} className="flex-shrink-0 mt-0.5" />
                 <span>We'll create a free personal certificate and give you the file to reuse. PDF readers will show "identity not verified", because no authority has checked it.</span>
               </p>
@@ -102,11 +102,11 @@ export function CertificatePanel({ value, onChange, disabled }: { value: Certifi
               <input id="cert-location" placeholder="Location (e.g. Bengaluru)" value={value.location} maxLength={200} disabled={disabled} onChange={e => set({ location: e.target.value })} className={input} />
               <label className="flex items-start gap-2 text-xs text-foreground cursor-pointer">
                 <input type="checkbox" className="mt-0.5 accent-primary" checked={value.timestamp} disabled={disabled} onChange={e => set({ timestamp: e.target.checked })} />
-                <span>Add a trusted timestamp <span className="block text-[11px] text-muted-foreground">Proves when it was signed. Contacts a public timestamp server (DigiCert).</span></span>
+                <span>Add a trusted timestamp <span className="block text-xs text-muted-foreground">Proves when it was signed. Contacts a public timestamp server (DigiCert).</span></span>
               </label>
             </div>
           )}
-          <p className="text-[11px] text-muted-foreground">Your certificate and password are used once to sign and are never stored.</p>
+          <p className="text-xs text-muted-foreground">Your certificate and password are used once to sign and are never stored.</p>
         </div>
       )}
     </div>

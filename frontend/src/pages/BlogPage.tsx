@@ -35,7 +35,7 @@ export function BlogPage({ onNav }: { onNav: (p: AppRoute) => void }) {
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-4">
-                  <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${TAG_COLOR[featured.tag]}`}>{featured.tag}</span>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${TAG_COLOR[featured.tag]}`}>{featured.tag}</span>
                   <span className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-mono)" }}>{featured.readTime}</span>
                 </div>
                 <h2 className="text-xl font-semibold text-foreground mb-3 group-hover:text-primary transition-colors" style={{ fontFamily: "var(--font-display)" }}>{featured.title}</h2>
@@ -53,7 +53,7 @@ export function BlogPage({ onNav }: { onNav: (p: AppRoute) => void }) {
             return (
               <button key={post.id} onClick={() => open(post.id)} className="text-left group p-6 rounded-2xl bg-card border border-border hover:border-foreground/[0.14] hover:shadow-md hover:shadow-black/[0.04] dark:hover:shadow-black/20 transition-all">
                 <div className="w-10 h-10 rounded-xl bg-muted border border-border flex items-center justify-center mb-4"><PostIcon size={16} className="text-muted-foreground group-hover:text-foreground transition-colors" /></div>
-                <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${TAG_COLOR[post.tag]}`}>{post.tag}</span>
+                <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${TAG_COLOR[post.tag]}`}>{post.tag}</span>
                 <h2 className="text-sm font-semibold text-foreground mt-3 mb-2 group-hover:text-primary transition-colors leading-snug" style={{ fontFamily: "var(--font-display)" }}>{post.title}</h2>
                 <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{post.excerpt}</p>
                 <p className="text-xs text-muted-foreground mt-3" style={{ fontFamily: "var(--font-mono)" }}>{post.readTime}</p>
@@ -98,7 +98,7 @@ export function BlogPostPage({ postId, onNav }: { postId: string; onNav: (p: App
 
         <header className="mb-8">
           <div className="flex items-center gap-3 mb-5">
-            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${TAG_COLOR[post.tag]}`}>{post.tag}</span>
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${TAG_COLOR[post.tag]}`}>{post.tag}</span>
             <span className="text-xs text-muted-foreground" style={{ fontFamily: "var(--font-mono)" }}>{post.date} · {post.readTime}</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-semibold text-foreground tracking-tight mb-5 leading-snug" style={{ fontFamily: "var(--font-display)" }}>{post.title}</h1>
