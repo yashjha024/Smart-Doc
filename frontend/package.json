@@ -9,6 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource/caveat": "5.3.1",
+    "@fontsource/dancing-script": "5.3.1",
+    "@fontsource/great-vibes": "5.3.1",
     "@vercel/blob": "2.8.2",
     "@vitejs/plugin-react": "6.0.2",
     "clsx": "^2.1.1",

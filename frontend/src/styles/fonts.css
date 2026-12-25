@@ -1,4 +1,7 @@
-/* Archivo carries the whole interface: wide for headings, normal for text, condensed for file names. */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap');
+/* Fonts ship with the app, so no visitor's browser has to contact Google.
+   Archivo carries the whole interface: wide for headings, normal for text, condensed for file names. */
+@import '@fontsource-variable/archivo/wdth.css';
 /* Handwriting fonts for typed signatures (Sign PDF) */
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Dancing+Script:wght@500&family=Great+Vibes&display=swap');
+@import '@fontsource/caveat/500.css';
+@import '@fontsource/dancing-script/500.css';
+@import '@fontsource/great-vibes/400.css';

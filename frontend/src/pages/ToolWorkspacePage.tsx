@@ -1,5 +1,4 @@
 import type { ToolDef } from "../config/tools";
-import type { AppRoute } from "../types/navigation";
 import { useHandedOff } from "../lib/handoff";
 import { useToolJob } from "../hooks/useToolJob";
 import { Btn } from "../components/ui/Btn";
@@ -22,7 +21,7 @@ const VIEWS: Record<string, typeof FilesView> = {
 const DROP_TITLE = { pdf: "Drop your PDFs here", image: "Drop your pictures here", file: "Drop your files here" };
 
 /** Every tool's page. What it shows once it has files is up to the tool's own view. */
-export function ToolWorkspacePage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRoute) => void }) {
+export function ToolWorkspacePage({ tool }: { tool: ToolDef }) {
   const job = useToolJob(tool);
   useHandedOff(job.add);
   const View = VIEWS[tool.id] ?? FilesView;
@@ -30,11 +29,11 @@ export function ToolWorkspacePage({ tool, onNav }: { tool: ToolDef; onNav: (p: A
   return (
     <div className="flex-1 bg-background pt-[64px]">
       <div className="max-w-6xl mx-auto px-5 lg:px-8">
-        <ToolHeader tool={tool} onNav={onNav} />
+        <ToolHeader tool={tool} />
         {tool.status === "coming-soon" ? (
           <div className="py-16 max-w-md">
             <p className="text-lg text-foreground mb-5">{tool.name} isn't built yet.</p>
-            <Btn v="secondary" onClick={() => onNav("home")}>See the tools that work</Btn>
+            <Btn v="secondary" to="home">See the tools that work</Btn>
           </div>
         ) : job.files.length === 0 ? <div className="pb-20"><DropArea accepts={tool.accepts} title={title} onFiles={job.add} /></div>
           : <View tool={tool} job={job} />}

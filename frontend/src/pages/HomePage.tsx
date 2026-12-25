@@ -33,8 +33,8 @@ export function HomePage({ onSelect }: { onSelect: (t: ToolDef) => void }) {
             <h2 className="font-display text-3xl">All tools</h2>
             <div className="relative w-full sm:w-72">
               <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-              <input type="text" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a tool" placeholder="Find a tool" className="w-full pl-10 pr-10 py-2.5 text-sm bg-card border border-foreground/25 rounded-md placeholder:text-muted-foreground" />
-              {q && <button onClick={() => setQ("")} aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground"><X size={16} /></button>}
+              <input type="text" value={q} onChange={e => setQ(e.target.value)} aria-label="Find a tool" placeholder="Find a tool" className="w-full pl-10 pr-10 py-2.5 text-sm bg-card border border-foreground/60 pointer-coarse:min-h-11 pointer-coarse:text-base rounded-md placeholder:text-muted-foreground" />
+              {q && <button onClick={() => setQ("")} aria-label="Clear search" className="tap absolute right-0 top-1/2 -translate-y-1/2 p-2 text-muted-foreground hover:text-foreground"><X size={16} /></button>}
             </div>
           </div>
 
@@ -57,7 +57,7 @@ export function HomePage({ onSelect }: { onSelect: (t: ToolDef) => void }) {
                   <h3 id={`folder-${c.id}`} className={`w-24 sm:w-32 rounded-t-lg px-4 pt-2 pb-1.5 text-base font-semibold ${c.tab} ${words ? "" : TAB_OFFSET[i]}`}>{c.label}</h3>
                   <div className={`bg-card p-2 sm:p-4 rounded-b-lg ${words || i === 0 ? "rounded-tr-lg" : "rounded-t-lg"}`}>
                     <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-4">
-                      {ready.map(t => <li key={t.id}><ToolRow tool={t} onClick={() => onSelect(t)} /></li>)}
+                      {ready.map(t => <li key={t.id}><ToolRow tool={t} /></li>)}
                     </ul>
                     {soon.length > 0 && <p className="px-3 py-3 text-sm text-muted-foreground">Not ready yet: {soon.map(t => t.name).join(", ")}</p>}
                   </div>

@@ -2,25 +2,26 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { Logo } from "./Logo";
+import { RouteLink } from "./RouteLink";
 import type { AppRoute } from "../../types/navigation";
 
 const LINKS: [AppRoute, string][] = [["home", "Tools"], ["features", "Features"], ["pricing", "Pricing"], ["blog", "Guides"]];
 
-export function Navbar({ route, onNavigate, isDark, toggleTheme }: { route: AppRoute; onNavigate: (p: AppRoute) => void; isDark: boolean; toggleTheme: () => void }) {
+export function Navbar({ route, isDark, toggleTheme }: { route: AppRoute; isDark: boolean; toggleTheme: () => void }) {
   const [open, setOpen] = useState(false);
   const isActive = (p: AppRoute) => route === p || route.startsWith(`${p}/`) || (p === "home" && route.startsWith("workspace/"));
   const links = (className: string) => LINKS.map(([p, label]) => (
-    <button key={p} onClick={() => { onNavigate(p); setOpen(false); }} aria-current={isActive(p) ? "page" : undefined}
+    <RouteLink key={p} to={p} onClick={() => setOpen(false)} aria-current={isActive(p) ? "page" : undefined}
       className={`${className} text-sm rounded-md transition-colors ${isActive(p) ? "font-semibold text-foreground bg-foreground/[0.08]" : "font-medium text-foreground/75 hover:text-foreground"}`}>
       {label}
-    </button>
+    </RouteLink>
   ));
-  const iconButton = "w-10 h-10 rounded-md flex items-center justify-center text-foreground/75 hover:text-foreground hover:bg-foreground/[0.06] transition-colors";
+  const iconButton = "w-11 h-11 rounded-md flex items-center justify-center text-foreground/75 hover:text-foreground hover:bg-foreground/[0.06] transition-colors";
 
   return (
     <header className="fixed top-0 inset-x-0 z-50 bg-background">
       <div className="max-w-7xl mx-auto px-5 lg:px-8 h-[64px] flex items-center justify-between gap-6">
-        <button onClick={() => { onNavigate("home"); setOpen(false); }} aria-label="FileCraft home" className="rounded-md"><Logo /></button>
+        <RouteLink to="home" onClick={() => setOpen(false)} aria-label="FileCraft home" className="tap rounded-md"><Logo /></RouteLink>
         <div className="flex items-center gap-1">
           <nav aria-label="Main" className="hidden md:flex items-center gap-1 mr-2">{links("px-3.5 py-2")}</nav>
           <button onClick={toggleTheme} className={iconButton} aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}>

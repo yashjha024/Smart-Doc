@@ -2,7 +2,8 @@ import type { ToolDef, ToolOptionDef } from "../../config/tools";
 
 export type Config = Record<string, any>;
 
-export const inputClass = "w-full px-3 py-2 rounded-lg border border-foreground/25 bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-colors disabled:opacity-60";
+/** Every text field. The focus outline comes from theme.css. */
+export const inputClass = "w-full px-3 py-2 rounded-md border border-foreground/60 bg-card text-sm text-foreground placeholder:text-muted-foreground transition-colors disabled:opacity-60 pointer-coarse:min-h-11 pointer-coarse:text-base";
 
 export const defaultConfig = (tool: ToolDef): Config => Object.fromEntries(tool.options.map(o => [o.id, o.defaultValue]));
 
@@ -28,7 +29,7 @@ export function Choices({ label, name, choices, value, onChange, disabled }: {
       <legend className="text-sm font-semibold text-foreground mb-2">{label}</legend>
       <div className="rounded-lg border border-foreground/15 divide-y divide-foreground/10 overflow-hidden">
         {choices.map(c => (
-          <label key={c.value} className={`flex items-center gap-2.5 px-3 py-2.5 cursor-pointer text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-primary ${value === c.value ? "bg-primary/[0.08]" : "hover:bg-foreground/[0.03]"}`}>
+          <label key={c.value} className={`flex items-center gap-2.5 px-3 py-2.5 pointer-coarse:min-h-11 cursor-pointer text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-primary ${value === c.value ? "bg-primary/[0.08]" : "hover:bg-foreground/[0.03]"}`}>
             <input type="radio" name={name} value={c.value} checked={value === c.value} onChange={() => onChange(c.value)} className="accent-primary" />
             <span className="font-medium text-foreground">{c.label}</span>
             {c.hint && <span className="ml-auto text-xs text-foreground/65 text-right">{c.hint}</span>}
@@ -59,13 +60,13 @@ function Slider({ opt, value, onChange, disabled }: { opt: ToolOptionDef; value:
   const filled = ((value - min) / (max - min)) * 100;
   return (
     <div>
-      <div className="flex items-baseline justify-between mb-3">
+      <div className="flex items-baseline justify-between mb-1">
         <label htmlFor={`opt-${opt.id}`} className="text-sm font-semibold text-foreground">{opt.label}</label>
         <output htmlFor={`opt-${opt.id}`} className="font-data text-sm text-foreground">{value}{opt.unit}</output>
       </div>
       <input id={`opt-${opt.id}`} type="range" min={opt.min} max={opt.max} step={opt.step ?? 1} value={value} disabled={disabled}
-        onChange={e => onChange(Number(e.target.value))} style={{ background: `linear-gradient(to right, var(--primary) ${filled}%, var(--switch-background) ${filled}%)` }}
-        className="block w-full h-1.5 rounded-full appearance-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary" />
+        onChange={e => onChange(Number(e.target.value))} style={{ background: `linear-gradient(to right, var(--primary) ${filled}%, var(--switch-background) ${filled}%) center / 100% 6px no-repeat` }}
+        className="block w-full h-7 pointer-coarse:h-11 rounded-md appearance-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary" />
     </div>
   );
 }

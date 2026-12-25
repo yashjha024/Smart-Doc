@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { Btn } from "../components/ui/Btn";
 import { Badge } from "../components/ui/Badge";
-import type { AppRoute } from "../types/navigation";
 
 // Paid plans are shown for the design only; nothing can be purchased yet.
 const PLANS = [
@@ -17,7 +16,7 @@ const FAQ = [
   { q: "When can I buy Pro or Business?", a: "We haven't set a date. Until then nothing here can be bought, and we never ask for a card." },
 ];
 
-export function PricingPage({ onNav }: { onNav: (p: AppRoute) => void }) {
+export function PricingPage() {
   const [annual, setAnnual] = useState(false);
   return (
     <div className="flex-1 pt-[64px] pb-24">
@@ -46,7 +45,7 @@ export function PricingPage({ onNav }: { onNav: (p: AppRoute) => void }) {
                 <p className="text-foreground/80">{plan.desc}</p>
                 <p className="mt-6 flex items-baseline gap-2"><span className={`font-display ${free ? "text-6xl" : "text-5xl"}`}>${price}</span><span className="text-foreground/80">{plan.period}</span></p>
                 <div className="mt-6 mb-8 min-h-12 flex items-center">
-                  {free ? <Btn sz="lg" onClick={() => onNav("home")}>Choose a tool</Btn> : <p className="font-semibold text-foreground/80">Not available yet</p>}
+                  {free ? <Btn sz="lg" to="home">Choose a tool</Btn> : <p className="font-semibold text-foreground/80">Not available yet</p>}
                 </div>
                 <ul className="space-y-2.5">
                   {plan.features.map(f => <li key={f} className="flex items-start gap-2.5"><Check size={17} strokeWidth={2.5} aria-hidden="true" className="shrink-0 mt-1 text-link" /><span className="text-foreground/90">{f}</span></li>)}

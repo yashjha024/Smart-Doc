@@ -22,7 +22,7 @@ export function Filmstrip({ job, activeId, onSelect, onSize, badge }: {
             {f.status === "failed" && <AlertCircle size={16} className="text-destructive" aria-label="Failed" />}
           </span>
           {job.phase === "edit" && (
-            <button onClick={() => job.remove(f.id)} aria-label={`Remove ${f.name}`} className="absolute -right-1.5 -top-1.5 w-6 h-6 rounded-full bg-card border border-border flex items-center justify-center text-foreground/70 hover:text-destructive"><X size={12} /></button>
+            <button onClick={() => job.remove(f.id)} aria-label={`Remove ${f.name}`} className="absolute -right-1.5 -top-1.5 pointer-coarse:after:absolute pointer-coarse:after:-inset-2.5 w-6 h-6 rounded-full bg-card border border-border flex items-center justify-center text-foreground/70 hover:text-destructive"><X size={12} /></button>
           )}
         </li>
       ))}

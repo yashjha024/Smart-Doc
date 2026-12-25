@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CATEGORIES } from "../../config/accents";
 import { TOOLS } from "../../config/tools";
 import { Logo } from "./Logo";
-import type { AppRoute } from "../../types/navigation";
+import { RouteLink } from "./RouteLink";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "/api";
 
@@ -26,10 +26,10 @@ function useServerStatus() {
   return status;
 }
 
-export function Footer({ onNavigate }: { onNavigate: (p: AppRoute) => void }) {
+export function Footer() {
   const status = useServerStatus();
   const heading = "text-sm font-semibold text-foreground mb-3";
-  const link = "text-sm text-foreground/75 hover:text-foreground hover:underline underline-offset-4 text-left";
+  const link = "inline-block pointer-coarse:py-2.5 text-sm text-foreground/75 hover:text-foreground hover:underline underline-offset-4 text-left";
 
   return (
     <footer className="mt-auto border-t border-border">
@@ -42,14 +42,14 @@ export function Footer({ onNavigate }: { onNavigate: (p: AppRoute) => void }) {
           {CATEGORIES.map(c => (
             <div key={c.id}>
               <p className={heading}>{c.label}</p>
-              <ul className="space-y-2">{TOOLS.filter(t => t.category === c.id && t.status !== "coming-soon").map(t => <li key={t.id}><button onClick={() => onNavigate(`workspace/${t.id}`)} className={link}>{t.name}</button></li>)}</ul>
+              <ul className="space-y-2 pointer-coarse:space-y-0">{TOOLS.filter(t => t.category === c.id && t.status !== "coming-soon").map(t => <li key={t.id}><RouteLink to={`workspace/${t.id}`} className={link}>{t.name}</RouteLink></li>)}</ul>
             </div>
           ))}
           <div>
             <p className={heading}>FileCraft</p>
-            <ul className="space-y-2">
+            <ul className="space-y-2 pointer-coarse:space-y-0">
               {([["features", "Features"], ["pricing", "Pricing"], ["blog", "Guides"]] as const).map(([route, label]) => (
-                <li key={route}><button onClick={() => onNavigate(route)} className={link}>{label}</button></li>
+                <li key={route}><RouteLink to={route} className={link}>{label}</RouteLink></li>
               ))}
             </ul>
           </div>

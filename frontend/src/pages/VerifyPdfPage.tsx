@@ -8,9 +8,8 @@ import { DropArea } from "../components/workspace/DropArea";
 import { SignatureReport } from "../components/sign/SignatureReport";
 import { useHandedOff } from "../lib/handoff";
 import { api, type VerifyReport } from "../services/api";
-import type { AppRoute } from "../types/navigation";
 
-export function VerifyPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRoute) => void }) {
+export function VerifyPdfPage({ tool }: { tool: ToolDef }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ name: string; report: VerifyReport } | null>(null);
 
@@ -33,7 +32,7 @@ export function VerifyPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRo
   return (
     <div className="flex-1 bg-background pt-[64px]">
       <div className="max-w-6xl mx-auto px-5 lg:px-8 pb-20">
-        <ToolHeader tool={tool} onNav={onNav} />
+        <ToolHeader tool={tool} />
         {result ? (
           <div className="max-w-2xl space-y-5">
             <p className="text-sm font-medium text-foreground truncate">{result.name}</p>

@@ -28,7 +28,7 @@ function Results({ tool, job, editable }: { tool: ToolDef; job: ToolJob; editabl
           <p className="text-sm text-destructive mt-1.5">{job.error ?? failed[0]?.error ?? "Something went wrong."}</p>
         </div>
         <Btn v="primary" className="w-full justify-center" onClick={job.edit}>Change and try again</Btn>
-        <button onClick={job.clear} className="w-full text-sm text-foreground/70 hover:text-foreground">Use different files</button>
+        <button onClick={job.clear} className="tap w-full text-sm text-foreground/70 hover:text-foreground">Use different files</button>
       </div>
     );
   }
@@ -56,8 +56,8 @@ function Results({ tool, job, editable }: { tool: ToolDef; job: ToolJob; editabl
       </div>
       <Btn v="primary" sz="lg" className="w-full justify-center" onClick={() => void job.saveAll()}><Download size={16} /> {count > 1 ? `Download all ${count}` : "Download"}</Btn>
       <div className="flex justify-between text-sm">
-        {editable && <button onClick={job.edit} className="text-sm text-foreground/70 hover:text-foreground">{editLabel(tool)}</button>}
-        <button onClick={job.clear} className="text-sm text-foreground/70 hover:text-foreground">Start over</button>
+        {editable && <button onClick={job.edit} className="tap text-sm text-foreground/70 hover:text-foreground">{editLabel(tool)}</button>}
+        <button onClick={job.clear} className="tap text-sm text-foreground/70 hover:text-foreground">Start over</button>
       </div>
       <p className="text-xs text-foreground/65">Results are deleted after an hour.</p>
     </div>
@@ -93,8 +93,8 @@ export function Bench({ tool, job, action, problem, settings, configFor, childre
             <div className={`p-4 sm:p-7 ${surface ? "mat min-h-[420px]" : "min-h-[340px]"}`}>{children}</div>
             {job.phase === "edit" && (
               <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-t border-border text-sm">
-                <button onClick={open} className="text-sm flex items-center gap-1.5 font-medium text-link hover:underline underline-offset-4"><Plus size={14} /> Add {job.files.length ? "more" : "files"}</button>
-                <button onClick={job.clear} className="text-sm text-foreground/70 hover:text-destructive transition-colors">Remove all</button>
+                <button onClick={open} className="tap text-sm gap-1.5 font-medium text-link hover:underline underline-offset-4"><Plus size={14} /> Add {job.files.length ? "more" : "files"}</button>
+                <button onClick={job.clear} className="tap text-sm text-foreground/70 hover:text-destructive transition-colors">Remove all</button>
               </div>
             )}
           </section>
@@ -109,7 +109,7 @@ export function Bench({ tool, job, action, problem, settings, configFor, childre
               <p className="text-sm text-foreground/75 mt-1.5">Files are deleted after an hour. Yours are still open here, so you can run them again.</p>
             </div>
             <Btn v="primary" className="w-full justify-center" onClick={job.uploadAgain}>Use the same files again</Btn>
-            <button onClick={job.clear} className="w-full text-sm text-foreground/70 hover:text-foreground">Start over</button>
+            <button onClick={job.clear} className="tap w-full text-sm text-foreground/70 hover:text-foreground">Start over</button>
           </div>
         ) : job.phase === "finished" ? <Results tool={tool} job={job} editable={!!settings || !!tool.orderMatters} /> : (
           <>
@@ -119,7 +119,7 @@ export function Bench({ tool, job, action, problem, settings, configFor, childre
                 {working ? <><Loader2 size={16} className="animate-spin" /> {tool.combinesFiles || running.length === 1 ? "Working…" : `${finishedCount} of ${running.length} done`}</>
                   : job.uploading ? <><Loader2 size={16} className="animate-spin" /> Uploading…</> : action}
               </Btn>
-              <p className="text-sm text-foreground/70 min-h-5" aria-live="polite">
+              <p className="tap text-sm text-foreground/70 min-h-5" aria-live="polite">
                 {!working && blocked}{!working && !blocked && uploadFailed > 0 && `${plural(uploadFailed, "file")} didn't upload and will be left out.`}
               </p>
             </div>

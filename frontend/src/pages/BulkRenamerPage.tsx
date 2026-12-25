@@ -7,7 +7,6 @@ import { ToolHeader } from "../components/ui/ToolHeader";
 import { useHandedOff } from "../lib/handoff";
 import { api } from "../services/api";
 import type { BulkRenameItemResult, DocumentRecord } from "../types/api";
-import type { AppRoute } from "../types/navigation";
 import { plural } from "../utils/fileTypes";
 import { DropArea, FileDrop } from "../components/workspace/DropArea";
 import { inputClass } from "../components/workspace/OptionFields";
@@ -31,7 +30,7 @@ function readable(error: string | null): string {
   return missing ? `No ${missing[1].replace(/_/g, " ").replace(/, /g, " or ")} found` : error ?? "Couldn't be renamed";
 }
 
-export function BulkRenamerPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRoute) => void }) {
+export function BulkRenamerPage({ tool }: { tool: ToolDef }) {
   const [sessionIds, setSessionIds] = useState<number[]>(loadSessionIds);
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -118,7 +117,7 @@ export function BulkRenamerPage({ tool, onNav }: { tool: ToolDef; onNav: (p: App
   return (
     <div className="flex-1 bg-background pt-[64px]">
       <div className="max-w-6xl mx-auto px-5 lg:px-8 pb-20">
-        <ToolHeader tool={tool} onNav={onNav} />
+        <ToolHeader tool={tool} />
         {documents.length === 0 ? (
           busy === "upload"
             ? <p className="min-h-[56vh] flex items-center justify-center gap-2 text-foreground/75" role="status"><Loader2 size={18} className="animate-spin text-link" /> Uploading…</p>
@@ -133,7 +132,7 @@ export function BulkRenamerPage({ tool, onNav }: { tool: ToolDef; onNav: (p: App
                       <input type="checkbox" checked={allSelected} onChange={toggleAll} disabled={!!busy} className="accent-primary" />
                       {selected.size} of {plural(documents.length, "document")} selected
                     </label>
-                    <button onClick={open} disabled={!!busy} className="text-sm flex items-center gap-1.5 font-medium text-link hover:underline underline-offset-4 disabled:opacity-50"><Plus size={14} /> Add more</button>
+                    <button onClick={open} disabled={!!busy} className="tap text-sm gap-1.5 font-medium text-link hover:underline underline-offset-4 disabled:opacity-50"><Plus size={14} /> Add more</button>
                   </div>
                   <ul className="divide-y divide-border">
                     {documents.map(doc => {
@@ -166,7 +165,7 @@ export function BulkRenamerPage({ tool, onNav }: { tool: ToolDef; onNav: (p: App
                 <p className="text-xs text-foreground/70 mt-3 mb-1.5">Add something we find in the document:</p>
                 <div className="flex flex-wrap gap-1.5">
                   {PLACEHOLDERS.map(p => (
-                    <button key={p} type="button" onClick={() => setTemplate(t => t + p)} disabled={!!busy} className="text-xs px-2 py-1 rounded-md border border-foreground/15 text-foreground hover:border-primary hover:text-link transition-colors disabled:opacity-60">{p.slice(1, -1).replace("_", " ")}</button>
+                    <button key={p} type="button" onClick={() => setTemplate(t => t + p)} disabled={!!busy} className="tap text-xs px-2 rounded-md border border-foreground/15 text-foreground hover:border-primary hover:text-link transition-colors disabled:opacity-60">{p.slice(1, -1).replace("_", " ")}</button>
                   ))}
                 </div>
               </div>

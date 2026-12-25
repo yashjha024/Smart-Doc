@@ -1,6 +1,5 @@
 import { Btn } from "../components/ui/Btn";
 import { TOOLS } from "../config/tools";
-import type { AppRoute } from "../types/navigation";
 
 const HOUR = [
   { title: "You add a file", text: "Drag it onto the page or choose it. PDFs, images and ZIPs all work." },
@@ -9,7 +8,7 @@ const HOUR = [
 ];
 const ALIGN = ["", "md:text-center md:mx-auto", "md:text-right md:ml-auto"];
 
-export function FeaturesPage({ onNav }: { onNav: (p: AppRoute) => void }) {
+export function FeaturesPage() {
   const working = TOOLS.filter(t => t.status !== "coming-soon").length;
   const facts = [
     { title: "No account", text: "Open a tool and start. There is no email to give and no password to make." },
@@ -64,7 +63,7 @@ export function FeaturesPage({ onNav }: { onNav: (p: AppRoute) => void }) {
             </div>
           ))}
         </dl>
-        <Btn sz="lg" className="mt-14" onClick={() => onNav("home")}>Choose a tool</Btn>
+        <Btn sz="lg" className="mt-14" to="home">Choose a tool</Btn>
       </div>
     </div>
   );

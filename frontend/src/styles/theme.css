@@ -35,7 +35,7 @@
   --font-weight-medium: 500;
   --font-weight-normal: 400;
   --radius: 0.5rem;
-  --font-sans: 'Archivo', system-ui, sans-serif;
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
   --mat: #0F4A42;
 }
 
@@ -116,6 +116,11 @@
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+  }
+
+  /* Focused by the app after a page change, not by the user */
+  h1:focus-visible {
+    outline: none;
   }
 
   html {
@@ -229,4 +234,16 @@
 @utility font-data {
   font-stretch: 86%;
   font-variant-numeric: tabular-nums;
+}
+
+/* Text-only and icon buttons: finger-sized on touch screens, compact with a mouse. */
+@utility tap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.75rem;
+  @media (pointer: coarse) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
 }

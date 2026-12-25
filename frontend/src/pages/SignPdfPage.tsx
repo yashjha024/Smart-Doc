@@ -14,7 +14,6 @@ import { api, ExpiredFileError, type CertificateSignResult, type VerifyReport } 
 import { CertificatePanel, EMPTY_CERTIFICATE, certificateProblem, type CertificateOptions } from "../components/sign/CertificatePanel";
 import { SignatureReport } from "../components/sign/SignatureReport";
 import { runJob } from "../services/jobs";
-import type { AppRoute } from "../types/navigation";
 
 type Step = "upload" | "place" | "signing" | "done" | "error";
 const MAX_PAGE_WIDTH = 820;
@@ -22,7 +21,7 @@ const DEFAULT_SIG_WIDTH = 170; // PDF points (~6 cm)
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRoute) => void }) {
+export function SignPdfPage({ tool }: { tool: ToolDef }) {
   const [step, setStep] = useState<Step>("upload");
   const [file, setFile] = useState<File | null>(null);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
@@ -212,7 +211,7 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
     <div className="flex-1 bg-background">
       <div className="relative pt-[64px]">
         <div className="max-w-6xl mx-auto px-5 lg:px-8 pb-24">
-          <ToolHeader tool={tool} onNav={onNav} />
+          <ToolHeader tool={tool} />
 
           {/* ─── Upload ─── */}
           {step === "upload" && <DropArea accepts=".pdf" title="Drop the PDF you want to sign" multiple={false} onFiles={f => void choosePdf(f[0])} />}
@@ -284,7 +283,7 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
                   <Btn v="primary" className="w-full justify-center" onClick={sign} disabled={step !== "place" || (placements.length === 0 && !cert.enabled)}>
                     {step === "signing" ? <><Loader2 size={14} className="animate-spin" /> Signing…</> : <>Sign {placements.length > 0 ? `(${placements.length})` : ""} &amp; download</>}
                   </Btn>
-                  <button type="button" onClick={startOver} disabled={step !== "place"} className="w-full text-xs text-muted-foreground hover:text-foreground">Use a different PDF</button>
+                  <button type="button" onClick={startOver} disabled={step !== "place"} className="tap w-full text-sm text-muted-foreground hover:text-foreground">Use a different PDF</button>
                 </div>
               </aside>
             </div>
@@ -320,7 +319,7 @@ export function SignPdfPage({ tool, onNav }: { tool: ToolDef; onNav: (p: AppRout
               <div className="flex flex-wrap gap-3">
                 <Btn v="secondary" onClick={() => setStep("place")}>Back to editing</Btn>
                 <Btn v="secondary" onClick={startOver}><RotateCcw size={13} /> Sign another PDF</Btn>
-                <Btn v="ghost" onClick={() => onNav("home")}>All tools</Btn>
+                <Btn v="ghost" to="home">All tools</Btn>
               </div>
             </div>
           )}

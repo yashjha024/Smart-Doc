@@ -26,9 +26,9 @@ export function OrderView({ tool, job }: { tool: ToolDef; job: ToolJob }) {
       problem={merging && n < 2 ? "Add at least two PDFs" : null}
       settings={tool.options.length > 0 && <OptionFields tool={tool} config={config} onChange={setConfig} disabled={!editing} />}>
       <p className="mb-4 text-sm text-foreground/75">
-        {merging && allCounted ? `${plural(job.files.length, "PDF")}, ${plural(total, "page")} in total. ` : ""}{editing && job.files.length > 1 && "Drag to change the order."}
+        {merging && allCounted ? `${plural(job.files.length, "PDF")}, ${plural(total, "page")} in total. ` : ""}{editing && job.files.length > 1 && <><span className="pointer-coarse:hidden">Drag to change the order.</span><span className="hidden pointer-coarse:inline">Use the arrows to change the order.</span></>}
       </p>
-      <ol className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
+      <ol className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
         {job.files.map((f, i) => (
           <li key={f.id} draggable={editing && job.files.length > 1}
             onDragStart={e => { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", f.name); setDragId(f.id); }}
@@ -45,12 +45,12 @@ export function OrderView({ tool, job }: { tool: ToolDef; job: ToolJob }) {
             </p>
             {(f.status === "uploading" || f.status === "working") && <Loader2 size={14} className="absolute right-3 bottom-3 animate-spin text-link" aria-label="Working" />}
             {editing && (
-              <div className="flex items-center justify-between mt-2 -mx-1 -mb-1">
-                <div>
-                  <button onClick={() => job.move(f.id, i - 1)} disabled={i === 0} aria-label={`Move ${f.name} earlier`} className="p-1.5 rounded-md text-foreground/70 hover:bg-foreground/[0.06] disabled:opacity-25"><ChevronLeft size={16} /></button>
-                  <button onClick={() => job.move(f.id, i + 1)} disabled={i === job.files.length - 1} aria-label={`Move ${f.name} later`} className="p-1.5 rounded-md text-foreground/70 hover:bg-foreground/[0.06] disabled:opacity-25"><ChevronRight size={16} /></button>
+              <div className="flex items-center justify-between mt-2 -mx-1 pointer-coarse:-mx-2 -mb-1">
+                <div className="flex">
+                  <button onClick={() => job.move(f.id, i - 1)} disabled={i === 0} aria-label={`Move ${f.name} earlier`} className="tap p-1.5 rounded-md text-foreground/70 hover:bg-foreground/[0.06] disabled:opacity-25"><ChevronLeft size={16} /></button>
+                  <button onClick={() => job.move(f.id, i + 1)} disabled={i === job.files.length - 1} aria-label={`Move ${f.name} later`} className="tap p-1.5 rounded-md text-foreground/70 hover:bg-foreground/[0.06] disabled:opacity-25"><ChevronRight size={16} /></button>
                 </div>
-                <button onClick={() => job.remove(f.id)} aria-label={`Remove ${f.name}`} className="p-1.5 rounded-md text-foreground/70 hover:text-destructive hover:bg-foreground/[0.06]"><X size={15} /></button>
+                <button onClick={() => job.remove(f.id)} aria-label={`Remove ${f.name}`} className="tap p-1.5 rounded-md text-foreground/70 hover:text-destructive hover:bg-foreground/[0.06]"><X size={15} /></button>
               </div>
             )}
           </li>

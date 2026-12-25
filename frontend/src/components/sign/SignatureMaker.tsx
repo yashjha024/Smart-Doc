@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Upload, PenLine, Type, X, Eraser, Loader2 } from "lucide-react";
-import { toast } from "sonner";
 import { Btn } from "../ui/Btn";
 import { api } from "../../services/api";
+import { onArrowKeys } from "../../utils/arrowKeys";
+import { inputClass } from "../workspace/OptionFields";
 import { fetchOutput, runJob } from "../../services/jobs";
 
 /** A ready-to-place signature: uploaded to the server (ref) with a local preview. */
@@ -57,6 +58,8 @@ async function uploadPng(blob: Blob, name: string): Promise<string> {
 export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset) => void; onClose: () => void }) {
   const [tab, setTab] = useState<Tab>("upload");
   const [busy, setBusy] = useState(false);
+  // Shown inside the dialog: toasts would sit behind it, out of reach.
+  const [problem, setProblem] = useState<string | null>(null);
 
   // Upload tab state
   const [photoRef, setPhotoRef] = useState<string | null>(null);
@@ -75,11 +78,15 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
   const [font, setFont] = useState(FONTS[0].family);
   const [typeInk, setTypeInk] = useState<Exclude<Ink, "original">>("blue");
 
+  // A native modal dialog keeps focus inside it. Give focus back to where it came from on close.
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !busy) onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [busy, onClose]);
+    const d = dialog.current!;
+    const opener = document.activeElement as HTMLElement | null;
+    d.showModal();
+    d.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
+    return () => { d.close(); opener?.focus({ preventScroll: true }); };
+  }, []);
 
   // Revoke a cleaned preview only if it was never handed to the page (on close/unmount).
   const unusedUrl = useRef<string | null>(null);
@@ -88,7 +95,7 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
 
   // ── Upload: send the photo, let the server remove the background ──
   const clean = async (ref: string, ink: Ink) => {
-    setBusy(true);
+    setBusy(true); setProblem(null);
     try {
       const job = await runJob("clean-signature", [ref], { color: ink });
       const blob = await fetchOutput(job.output_files[0]);
@@ -97,7 +104,7 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
       setCleaned(prev => { if (prev) URL.revokeObjectURL(prev.url); return next; });
     } catch (err: any) {
       setCleaned(prev => { if (prev) URL.revokeObjectURL(prev.url); return null; });
-      toast.error(err?.message || "Couldn't clean up this image");
+      setProblem(err?.message || "Couldn't clean up this image");
     } finally {
       setBusy(false);
     }
@@ -105,14 +112,14 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
 
   const pickPhoto = async (file: File | undefined) => {
     if (!file) return;
-    if (!/\.(jpe?g|png|webp)$/i.test(file.name)) { toast.error("Use a JPG, PNG or WebP image"); return; }
-    setBusy(true);
+    if (!/\.(jpe?g|png|webp)$/i.test(file.name)) { setProblem("Use a JPG, PNG or WebP image"); return; }
+    setBusy(true); setProblem(null);
     try {
       const { file_id } = await api.uploadFile(file);
       setPhotoRef(file_id);
       await clean(file_id, uploadInk);
     } catch (err: any) {
-      toast.error(err?.message || "Upload failed");
+      setProblem(err?.message || "Upload failed");
       setBusy(false);
     }
   };
@@ -158,7 +165,7 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
 
   // ── Finish ──
   const finish = async () => {
-    setBusy(true);
+    setBusy(true); setProblem(null);
     try {
       if (tab === "upload") {
         if (!cleaned) return;
@@ -170,7 +177,7 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
       if (tab === "draw") {
         canvas = drawCanvas.current!;
       } else {
-        if (!name.trim()) { toast.error("Type your name first"); return; }
+        if (!name.trim()) { setProblem("Type your name first"); return; }
         await document.fonts.load(`96px "${font}"`);
         canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d")!;
@@ -180,11 +187,11 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
         ctx.fillText(name, 40, 100);
       }
       const trimmed = await trimToPng(canvas);
-      if (!trimmed) { toast.error("Draw your signature first"); return; }
+      if (!trimmed) { setProblem("Draw your signature first"); return; }
       const ref = await uploadPng(trimmed.blob, tab === "draw" ? "drawn-signature.png" : "typed-signature.png");
       onDone({ id: crypto.randomUUID(), ref, url: URL.createObjectURL(trimmed.blob), aspect: trimmed.aspect, label: tab === "draw" ? "Drawn signature" : name.trim() });
     } catch (err: any) {
-      toast.error(err?.message || "Couldn't save the signature");
+      setProblem(err?.message || "Couldn't save the signature");
     } finally {
       setBusy(false);
     }
@@ -193,10 +200,10 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
   const canFinish = !busy && (tab === "upload" ? !!cleaned : tab === "draw" ? hasInk : !!name.trim());
   const tabs: [Tab, string, typeof Upload][] = [["upload", "Upload", Upload], ["draw", "Draw", PenLine], ["type", "Type", Type]];
   const inkButtons = (value: Ink, set: (v: any) => void, options: Ink[]) => (
-    <div className="flex gap-2" role="radiogroup" aria-label="Ink colour">
+    <div className="flex gap-2" role="radiogroup" aria-label="Ink colour" onKeyDown={onArrowKeys}>
       {options.map(o => (
-        <button key={o} type="button" role="radio" aria-checked={value === o} onClick={() => set(o)} disabled={busy}
-          className={`px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors ${value === o ? "border-primary bg-primary/10 text-link" : "border-border text-muted-foreground hover:text-foreground"}`}>
+        <button key={o} type="button" role="radio" aria-checked={value === o} tabIndex={value === o ? 0 : -1} onClick={() => { if (!busy) set(o); }} aria-disabled={busy}
+          className={`px-3 py-1.5 pointer-coarse:min-h-11 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors ${value === o ? "border-primary bg-primary/10 text-link" : "border-border text-muted-foreground hover:text-foreground"}`}>
           {o !== "original" && <span className="w-2.5 h-2.5 rounded-full" style={{ background: INK[o] }} />}
           {o === "original" ? "Original" : o === "black" ? "Black" : "Blue"}
         </button>
@@ -205,26 +212,29 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
   );
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/40" onClick={() => !busy && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label="Create your signature" onClick={e => e.stopPropagation()}
-        className="w-full max-w-lg rounded-xl border border-border bg-card shadow-2xl">
+    <dialog ref={dialog} aria-labelledby="maker-title"
+      onCancel={e => { if (e.target !== e.currentTarget) return; e.preventDefault(); if (!busy) onClose(); }}
+      onClose={e => { if (!e.currentTarget.open) onClose(); }}
+      onClick={e => { if (e.target === e.currentTarget && !busy) onClose(); }}
+      className="m-auto w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-border bg-card text-foreground shadow-2xl backdrop:bg-black/50">
+      <div>
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-          <h2 className="font-display text-base text-foreground">Create your signature</h2>
-          <button onClick={onClose} disabled={busy} aria-label="Close" className="w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05]"><X size={16} /></button>
+          <h2 id="maker-title" className="font-display text-base text-foreground">Create your signature</h2>
+          <button onClick={onClose} disabled={busy} aria-label="Close" className="w-8 h-8 pointer-coarse:w-11 pointer-coarse:h-11 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/[0.05]"><X size={16} /></button>
         </div>
 
         <div className="px-5 pt-4">
-          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-muted/60" role="tablist">
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-muted/60" role="tablist" aria-label="How to make it" onKeyDown={onArrowKeys}>
             {tabs.map(([id, label, Icon]) => (
-              <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} disabled={busy}
-                className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-sm font-medium transition-colors ${tab === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+              <button key={id} role="tab" id={`maker-${id}`} aria-controls="maker-panel" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => { setTab(id); setProblem(null); }} disabled={busy}
+                className={`flex items-center justify-center gap-1.5 py-2 pointer-coarse:min-h-11 rounded-lg text-sm font-medium transition-colors ${tab === id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
                 <Icon size={14} /> {label}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="p-5 space-y-4">
+        <div id="maker-panel" role="tabpanel" aria-labelledby={`maker-${tab}`} className="p-5 space-y-4">
           {tab === "upload" && (
             <>
               <input ref={fileInput} type="file" accept=".jpg,.jpeg,.png,.webp" className="hidden" onChange={e => { void pickPhoto(e.target.files?.[0]); e.target.value = ""; }} />
@@ -236,7 +246,7 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
               </button>
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 {inkButtons(uploadInk, (v: Ink) => { setUploadInk(v); if (photoRef) void clean(photoRef, v); }, ["original", "black", "blue"])}
-                {cleaned && <button type="button" onClick={() => fileInput.current?.click()} disabled={busy} className="text-xs text-link hover:underline">Choose another</button>}
+                {cleaned && <button type="button" onClick={() => fileInput.current?.click()} disabled={busy} className="tap text-sm text-link hover:underline">Choose another</button>}
               </div>
               <p className="text-xs text-muted-foreground">We remove the paper background automatically. The photo is deleted after an hour.</p>
             </>
@@ -251,19 +261,20 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
               </div>
               <div className="flex items-center justify-between">
                 {inkButtons(drawInk, setDrawInk, ["black", "blue"])}
-                <button type="button" onClick={clearDrawing} className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"><Eraser size={12} /> Clear</button>
+                <button type="button" onClick={clearDrawing} className="tap text-sm text-muted-foreground hover:text-foreground gap-1"><Eraser size={12} /> Clear</button>
               </div>
             </>
           )}
 
           {tab === "type" && (
             <>
-              <label htmlFor="sig-name" className="sr-only">Your name</label>
-              <input id="sig-name" value={name} onChange={e => setName(e.target.value)} maxLength={60} placeholder="Type your full name" autoFocus
-                className="w-full px-3.5 py-2.5 rounded-lg border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60" />
-              <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Signature style">
+              <div>
+                <label htmlFor="sig-name" className="block text-sm font-semibold text-foreground mb-1">Your full name</label>
+                <input id="sig-name" value={name} onChange={e => setName(e.target.value)} maxLength={60} autoComplete="name" className={inputClass} />
+              </div>
+              <div className="grid grid-cols-1 gap-2" role="radiogroup" aria-label="Signature style" onKeyDown={onArrowKeys}>
                 {FONTS.map(f => (
-                  <button key={f.family} type="button" role="radio" aria-checked={font === f.family} onClick={() => setFont(f.family)}
+                  <button key={f.family} type="button" role="radio" aria-checked={font === f.family} tabIndex={font === f.family ? 0 : -1} onClick={() => setFont(f.family)}
                     className={`flex items-center justify-between px-4 py-2 rounded-lg border bg-white transition-colors ${font === f.family ? "border-primary ring-2 ring-primary" : "border-border hover:border-foreground/40"}`}>
                     <span className="text-2xl truncate" style={{ fontFamily: `"${f.family}", cursive`, color: INK[typeInk] }}>{name.trim() || "Your Name"}</span>
                     <span className="text-xs text-neutral-600 ml-3 shrink-0">{f.label}</span>
@@ -275,11 +286,13 @@ export function SignatureMaker({ onDone, onClose }: { onDone: (s: SignatureAsset
           )}
         </div>
 
+        <p role="alert" className="px-5 pb-4 text-sm text-destructive empty:hidden">{problem}</p>
+
         <div className="flex justify-end gap-2 px-5 py-4 border-t border-border">
           <Btn v="ghost" onClick={onClose} disabled={busy}>Cancel</Btn>
           <Btn v="primary" onClick={finish} disabled={!canFinish}>{busy ? <Loader2 size={14} className="animate-spin" /> : null} Use this signature</Btn>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
