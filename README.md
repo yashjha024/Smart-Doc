@@ -99,7 +99,7 @@ How the backend behaves on Vercel (switched automatically by `VERCEL=1`):
 - **Uploads** go from the browser straight to Vercel Blob (functions only accept 4.5 MB), then `POST /api/files/register`. The API mints the Blob client token itself (`app/services/blob_tokens.py`).
 - **Jobs** run inside the request (`JOB_MODE=inline`), up to 300 s.
 - **Downloads** stream through the API, so large results work.
-- **Cleanup** runs from Vercel Cron once a day (Hobby limit) and every 10 minutes while the app is in use.
+- **Cleanup** runs every 30 minutes from GitHub Actions (`.github/workflows/cleanup.yml` calls `POST /api/cleanup`), during uploads (at most every 10 minutes), and once a day from Vercel Cron as a backup. Downloads stop working exactly one hour after upload.
 - **PDF compression** uses PyMuPDF (Ghostscript isn't available). OCR for scans isn't available; Bulk Rename works on text-based PDFs.
 
 Redeploy after changes:

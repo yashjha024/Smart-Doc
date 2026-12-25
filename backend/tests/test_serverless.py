@@ -4,11 +4,15 @@ import hashlib
 import hmac
 import json
 import time
+from datetime import datetime, timedelta
 
 import fitz
 import pytest
 
 from app.core.config import settings
+from app.database.session import SessionLocal
+from app.models.file_record import FileRecord
+from app.routers import maintenance
 from app.services import storage as storage_module
 from app.services.blob_tokens import generate_client_token
 from app.services.storage import LocalVolumeProvider
@@ -127,6 +131,24 @@ def test_cron_cleanup_requires_secret(client, monkeypatch):
     res = client.get("/api/cron/cleanup", headers={"Authorization": "Bearer s3cret"})
     assert res.status_code == 200
     assert "files" in res.json()["removed"]
+
+
+def test_scheduled_cleanup_deletes_only_expired_files_and_is_throttled(client, monkeypatch):
+    monkeypatch.setattr(settings, "job_mode", "inline")
+    monkeypatch.setattr(maintenance, "_last_run", time.monotonic())  # uploads below must not clean up
+    old, fresh = upload(client, "old.pdf", make_pdf(1)), upload(client, "fresh.pdf", make_pdf(1))
+    with SessionLocal() as db:
+        record = db.query(FileRecord).filter(FileRecord.stored_reference == old).one()
+        record.expires_at = datetime.utcnow() - timedelta(minutes=1)
+        db.commit()
+    # A server that has only been up for seconds must still run its first cleanup.
+    monkeypatch.setattr(maintenance, "_last_run", None)
+    monkeypatch.setattr(maintenance.time, "monotonic", lambda: 5.0)
+
+    assert client.post("/api/cleanup").json() == {"ran": True}
+    assert client.get(f"/api/files/{old}/download").status_code == 404
+    assert client.get(f"/api/files/{fresh}/download").status_code == 200
+    assert client.post("/api/cleanup").json() == {"ran": False}
 
 
 def test_documents_are_only_listed_by_id(client):

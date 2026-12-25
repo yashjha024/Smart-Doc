@@ -1,0 +1,23 @@
+# Deletes files older than an hour from the live site, even when nobody is using it.
+# Vercel's free plan only allows one scheduled run a day, so GitHub does it instead.
+# GitHub can start runs late, and pauses schedules after 60 days without a commit
+# (it emails first; turn it back on from the Actions tab).
+name: Delete expired files
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: cleanup
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Ask the API to delete expired files
+        run: curl --fail-with-body --silent --show-error --max-time 120 --retry 2 --retry-delay 15 --request POST https://filecraft-api.vercel.app/api/cleanup
